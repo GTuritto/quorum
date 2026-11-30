@@ -189,8 +189,82 @@ Role names never establish distinct-model participation.
 After reaching a decision, return to direct implementation. A compatible
 decision in the current conversation can be reused; changed evidence, goals,
 constraints, or assumptions require reassessment. An explicit full request
-starts a fresh run. For project decisions, the 0.2.2 candidate also checks
+starts a fresh run. For project decisions, Quorum also checks
 bounded project history when project memory is on. See Project decision memory below.
+
+### Interactive questioning
+
+Introduced in 0.2.3. Questioning uses the existing modes and memory boundaries,
+with no separate service or dependency.
+
+For a meaningful decision, Quorum frames your objective, options, constraints,
+evidence and unknowns neutrally. It preserves preferences you actually state,
+and asks only when plausible answers could change an option, recommendation or
+validity condition. A complete brief needs no interview. Missing external proof
+remains an evidence gap, not a fact established by your answer.
+
+| Request control | Meaning |
+| --- | --- |
+| `questioning: auto` | Default: ask only about material missing user information. |
+| `questioning: on` | Explicitly examine decision-changing unknowns; no filler questions. |
+| `questioning: off` | Skip optional interview; keep required input/permission handling. |
+| `maxQuestions` | Nonnegative safe integer, default 3. Counts logical questions issued, including skipped ones, not proposed questions or duplicate callbacks. |
+| `agentQuestions: true` | Explicit independent question discovery in Full/Super when reply support and the same launch allowance permit it. Default false. |
+
+Ask naturally: “Use full Quorum with agent questions and at most two questions.”
+These are request controls, not installer flags or persistent preferences.
+Direct and Mini use only coordinator questions and zero workers. Leading
+`Direct:` ignores optional questioning controls, including malformed unused
+ones; explicit level=direct validates controls and can ask through the coordinator.
+Routine answers and storage-only memory operations skip the interview.
+
+Only one question is pending at a time. A tool returning a handle does not
+mean you answered; Quorum waits for the actual reply. Say “skip” to retain that
+unknown, or “finish questions” to stop the optional interview. You can correct
+an earlier answer without spending another question. Corrections supersede old
+values visibly; a user-reported fact is still distinguished from external proof.
+Off, zero questions, skip and finish never supply missing authorization.
+
+The worker tradeoff is explicit:
+
+| Total launch cap, default targets | With agent questions | Without agent questions |
+| --- | --- | --- |
+| 4 | 1 questioner + 2 final candidates + 1 reviewer | 3 candidates + 1 reviewer |
+| 3 | 1 questioner + 1 final candidate + 1 reviewer | 2 candidates + 1 reviewer |
+| 2 | Coordinator questions + 1 candidate + 1 reviewer | 1 candidate + 1 reviewer |
+| 0–1 | Existing Mini fallback, zero workers | Existing Mini fallback, zero workers |
+
+Questioner failure consumes its launch; it is not retried automatically. The
+remaining final panel keeps a fresh review slot reserved. A questioner proposes
+questions only and never counts as a valid final candidate. Coordinator chat
+turns are outside maxWorkers, but that is not a token, API-call or currency cap.
+Separate model invocations cannot be hidden as coordinator work.
+
+After the interview, all final candidates and the reviewer receive the same
+frozen brief revision, effective answers, corrections and unresolved items.
+They identify material answer uptake. A pre-answer conditional report is not
+an actual post-answer reassessment. Corrections during generation invalidate
+stale artifacts and replacements must fit the unspent allowance. No generation
+restarts after review begins; a materially revised answer cannot inherit old
+independent-review status. Closed or ambiguously recovered panels never replay.
+
+Super optionally accepts `questioner-1` when agent questions were requested.
+Its omitted settings inherit by the usual defaults/session rules; they are not
+copied silently from a candidate override. Every allocated role needs completed,
+verified matching actual settings to report Super. Missing proof yields the
+truthful Full/Mini/Direct outcome and preserves spent launches.
+
+No supported native or conversational reply boundary means optional questioning
+is skipped with a disclosed gap, and no question worker is launched. Missing
+required authorization still stops the affected action. Question state stays
+in the current run by default. Existing explicit-save/opt-in capture rules
+govern eligible final decisions; history withdrawal removes the withdrawn
+content even from forwarded correction history and recovery summaries.
+
+The receipt reports actual questioner/candidate/reviewer launches, the cap,
+question count and stop reason, current/reviewed revision, and any reduced
+coverage. See [0.2.3 acceptance](testing/0.2.3-smoke.md). Deterministic reference
+tests do not establish that an AI host obeys every rule or improves decisions.
 
 ### Super: per-agent model and effort assignments
 
@@ -418,6 +492,7 @@ exports, or other tools' copies.
 - [`SKILL.md`](../SKILL.md) defines activation, routing, safety, and output behavior.
 - [`references/protocol.sudo.md`](../references/protocol.sudo.md) is the mandatory shared core.
 - [`references/deliberation.sudo.md`](../references/deliberation.sudo.md) loads for Mini/Full/Super.
+- [`references/questioning.sudo.md`](../references/questioning.sudo.md) loads before eligible optional interview work; ordinary Direct and storage-only work skip it.
 - [`references/full.sudo.md`](../references/full.sudo.md) loads before Full/Super capability discovery and dispatch.
 - [`references/super.sudo.md`](../references/super.sudo.md) loads only for explicit Super, with its Claude Code binding when applicable.
 - [`references/memory.sudo.md`](../references/memory.sudo.md) loads before explicit memory operations, eligible project selection, or automatic capture.
@@ -458,14 +533,14 @@ npx quorum-skill
 Pin the exact release when reproducibility matters:
 
 ```sh
-npx quorum-skill@0.2.2
+npx quorum-skill@0.2.3
 ```
 
 `npx` may ask before downloading an uncached package. Put `-y` before the
 package name to suppress that npm prompt:
 
 ```sh
-npx -y quorum-skill@0.2.2 --all --dry-run
+npx -y quorum-skill@0.2.3 --all --dry-run
 ```
 
 This does not suppress Quorum's replacement confirmation. Pass Quorum's
@@ -476,13 +551,13 @@ This does not suppress Quorum's replacement confirmation. Pass Quorum's
 Download the tarball from npm into an empty working directory:
 
 ```sh
-npm pack quorum-skill@0.2.2
+npm pack quorum-skill@0.2.3
 ```
 
 On macOS or Linux:
 
 ```sh
-tar -xzf quorum-skill-0.2.2.tgz &&
+tar -xzf quorum-skill-0.2.3.tgz &&
 cd package &&
 ./install.sh
 ```
@@ -491,7 +566,7 @@ On Windows PowerShell with `tar` available, run each command after the previous
 one succeeds:
 
 ```powershell
-tar -xzf quorum-skill-0.2.2.tgz
+tar -xzf quorum-skill-0.2.3.tgz
 Set-Location .\package
 .\install.ps1
 ```
@@ -601,10 +676,10 @@ npx quorum-skill --update
 
 `--upgrade` is an exact alias. The installer performs no network request and
 does not choose a release. npm selects the package first, so this command
-applies version 0.2.2 explicitly after publication:
+applies version 0.2.3 explicitly after publication:
 
 ```sh
-npx quorum-skill@0.2.2 --update
+npx quorum-skill@0.2.3 --update
 ```
 
 An explicit update target stays absent when it is not installed:

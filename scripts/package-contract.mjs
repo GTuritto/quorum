@@ -22,6 +22,7 @@ export const EXPECTED_PACKAGE_FILES = Object.freeze([
   "references/memory.mjs",
   "references/memory.sudo.md",
   "references/protocol.sudo.md",
+  "references/questioning.sudo.md",
   "references/super.sudo.md",
 ]);
 

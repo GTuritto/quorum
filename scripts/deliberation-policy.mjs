@@ -1,5 +1,6 @@
 import { isDeepStrictEqual } from 'node:util';
 import { validateInference, resolveInference, profileForSlot, slotRole, inferenceReceipt } from './super-policy.mjs';
+import { normalizeQuestioning } from './questioning-policy.mjs';
 
 /**
  * Development-only reference policy. Hosts normalize semantic inputs and enforce
@@ -9,7 +10,7 @@ import { validateInference, resolveInference, profileForSlot, slotRole, inferenc
  * valid omitted means pending; valid false means a completed failed attempt.
  */
 const defaults = { candidates: 3, reviewers: 1 };
-const roles = ['candidate', 'reviewer'];
+const roles = ['candidate', 'reviewer', 'questioner'];
 const delegated = tier => tier === 'full' || tier === 'super';
 
 function integer(value, minimum, name) {
@@ -36,6 +37,7 @@ function integer(value, minimum, name) {
  */
 export function planDeliberation(input = {}, completedRun) {
   const reasons = [];
+  const controls = normalizeQuestioning(input);
   const bypass = input.directPrefix === true;
   const requestedTier = bypass ? 'direct' : (input.level ?? 'auto');
   if (!['auto', 'direct', 'mini', 'full', 'super'].includes(requestedTier)) {
@@ -50,6 +52,7 @@ export function planDeliberation(input = {}, completedRun) {
     candidates: integer(input.candidates === undefined ? defaults.candidates : input.candidates, 1, 'candidates'),
     reviewers: integer(input.reviewers === undefined ? defaults.reviewers : input.reviewers, 1, 'reviewers'),
   };
+  if (controls.agentQuestions) targets.questioners = 1;
   if (!bypass && input.inference !== undefined && requestedTier !== 'super') {
     throw new TypeError('inference assignments require explicit level=super');
   }
@@ -98,9 +101,20 @@ export function planDeliberation(input = {}, completedRun) {
     }
     if (original.requestedTier !== requestedTier || original.maxWorkers !== maxWorkers ||
         !isDeepStrictEqual(original.targets, targets) || original.requestedExploration !== requestedExploration ||
-        !isDeepStrictEqual(original.requestedInference, requestedInference)) {
+        !isDeepStrictEqual(original.requestedInference, requestedInference) ||
+        !isDeepStrictEqual(original.questioning?.controls ?? normalizeQuestioning(), controls)) {
       throw new TypeError('Recovery must retain the original request controls');
     }
+  }
+  if (completedRun?.launches.length && ['preflight', 'generation'].includes(completedRun.phase)) {
+    const original = completedRun.plan;
+    if (original.phase === 'closed') throw new TypeError('A closed plan cannot resume in-flight generation');
+    if (!original.questioning?.enabled || completedRun.launches.some(x => x.role === 'reviewer') ||
+        (completedRun.phase === 'preflight' && completedRun.launches.some(x => x.role !== 'questioner'))) {
+      throw new TypeError('In-flight recovery requires an unreviewed questioning stage');
+    }
+    participation(original, completedRun.launches);
+    return { ...original, phase: completedRun.phase, retainedLaunches: structuredClone(completedRun.launches) };
   }
   if (completedRun?.launches.length) {
     const original = completedRun.plan;
@@ -111,6 +125,8 @@ export function planDeliberation(input = {}, completedRun) {
       plan: original,
       launches: structuredClone(completedRun.launches),
       independentResultIds: independentResultIds.filter(id => finished.has(id)),
+      routedTier: tier,
+      interview: completedRun.interview ? structuredClone(completedRun.interview) : undefined,
     };
     const recovered = { ...original, tier, completedPanel, reusedDecision: false,
       explorationActive: explorationRequested && tier !== 'direct',
@@ -130,13 +146,20 @@ export function planDeliberation(input = {}, completedRun) {
       'Isolated workers unavailable under host restrictions; degraded to mini.');
     tier = 'mini';
   }
-  const allocated = { candidates: 0, reviewers: 0 };
+  const eligible = !bypass && !input.storageOnly && !signals.routine && input.interactionAvailable !== false;
+  const questioning = { controls, enabled: eligible && controls.mode !== 'off' && controls.maxQuestions > 0 &&
+    (signals.missingUserInformation === true || controls.mode === 'on') };
+  const allocated = { candidates: 0, reviewers: 0, ...(controls.agentQuestions ? { questioners: 0 } : {}) };
   if (tier === 'mini' && delegated(requestedTier)) {
     reasons.push(`Requested ${targets.candidates}+${targets.reviewers} workers; actual allocation is 0+0 after degradation.`);
   }
   if (delegated(tier)) {
     allocated.reviewers = Math.min(targets.reviewers, maxWorkers - 1);
-    allocated.candidates = Math.min(targets.candidates, maxWorkers - allocated.reviewers);
+    if (controls.agentQuestions && questioning.enabled && signals.missingUserInformation === true &&
+        (!input.interview || input.interview.phase === 'interview') &&
+        maxWorkers - allocated.reviewers >= 2) allocated.questioners = 1;
+    allocated.candidates = Math.min(targets.candidates, maxWorkers - allocated.reviewers - (allocated.questioners ?? 0));
+    if (controls.agentQuestions && !allocated.questioners) reasons.push('Independent questions unavailable; coordinator questioning preserves review capacity.');
     if (allocated.candidates < targets.candidates || allocated.reviewers < targets.reviewers) {
       reasons.push(`Cap reduces requested ${targets.candidates}+${targets.reviewers} to ${allocated.candidates}+${allocated.reviewers}.`);
     }
@@ -151,33 +174,38 @@ export function planDeliberation(input = {}, completedRun) {
     reasons.push('Explicit direct level bypasses structured exploration.');
   }
   return {
-    requestedTier, requestedExploration, tier, explorationActive, targets, allocated, maxWorkers, reusedDecision, reasons,
+    requestedTier, requestedExploration, tier, explorationActive, targets, allocated, maxWorkers, reusedDecision, reasons, questioning,
     ...(requestedInference ? { requestedInference, inference } : {}),
     invoked: input.invoked === true || bypass || input.level !== undefined || input.exploration !== undefined ||
-      explicitCounts || input.maxWorkers !== undefined,
+      explicitCounts || input.maxWorkers !== undefined || input.questioning !== undefined || input.agentQuestions !== undefined || input.maxQuestions !== undefined,
   };
 }
 
-function participation(plan, launches, independentResultIds) {
+function participation(plan, launches, independentResultIds, interview) {
   if (!Array.isArray(launches)) throw new TypeError('launches must be an array');
   if (!delegated(plan.tier) && launches.length) throw new RangeError('Direct and mini plans permit zero worker launches');
   if (launches.length > plan.maxWorkers) throw new RangeError('Worker launch cap exceeded, including failures and replacements');
-  const launched = { candidates: 0, reviewers: 0 };
-  const valid = { candidates: 0, reviewers: 0 };
+  const counts = () => ({ candidates: 0, reviewers: 0, ...(plan.targets.questioners ? { questioners: 0 } : {}) });
+  const launched = counts();
+  const valid = counts();
   const ids = new Set();
-  const candidateIds = new Set(launches.filter(item => item.role === 'candidate').map(item => item.id));
+  const candidateIds = new Set(launches.filter(item => item.role !== 'reviewer').map(item => item.id));
   const accepted = [];
   const lastCandidateIndex = launches.reduce((last, launch, index) => launch.role === 'candidate' ? index : last, -1);
   for (const [index, launch] of launches.entries()) {
-    if (!roles.includes(launch.role)) throw new TypeError('Worker role must be candidate or reviewer');
+    if (!roles.includes(launch.role) || (launch.role === 'questioner' && !plan.targets.questioners)) throw new TypeError('Worker role must match the requested candidate, reviewer or questioner');
     if (typeof launch.id !== 'string' || !launch.id.trim()) throw new TypeError('Worker id must be a nonempty context identifier');
     const key = `${launch.role}s`;
     launched[key]++;
     const unique = !ids.has(launch.id);
     ids.add(launch.id);
-    const independent = launch.role === 'candidate' ||
-      (launch.fresh === true && launch.independent === true && !candidateIds.has(launch.id) && valid.candidates > 0 && index > lastCandidateIndex);
-    const usable = !independentResultIds || independentResultIds.has(launch.id);
+    const independent = launch.role === 'candidate' || (launch.role === 'questioner' &&
+      !launches.slice(0, index).some(x => x.role !== 'questioner')) ||
+      (launch.role === 'reviewer' && launch.fresh === true && launch.independent === true && !candidateIds.has(launch.id) && valid.candidates > 0 && index > lastCandidateIndex);
+    const revision = !plan.questioning?.enabled || launch.role === 'questioner' ||
+      (interview && ['generation', 'review', 'closed'].includes(interview.phase) && !interview.reviewInvalidated &&
+       interview.frozenRevision === interview.revision && launch.briefRevision === interview.frozenRevision);
+    const usable = (!independentResultIds || independentResultIds.has(launch.id)) && revision;
     if (unique && launch.valid === true && launch.isolated === true && independent && usable) {
       valid[key]++;
       accepted.push(launch);
@@ -191,17 +219,30 @@ function participation(plan, launches, independentResultIds) {
  * This reserves the remaining planned reviews, and at least one replacement
  * review if every previous review failed. Concurrency never changes total cap.
  */
-export function dispatchEligibility(plan, launches, role, slot) {
-  if (!roles.includes(role)) throw new TypeError('Worker role must be candidate or reviewer');
-  if (plan.completedPanel) return { allowed: false, reason: 'Synthesis completed; no generation or review may restart.' };
-  const { launched, valid } = participation(plan, launches);
+export function dispatchEligibility(plan, launches, role, slot, context = {}) {
+  if (!roles.includes(role)) throw new TypeError('Worker role must be candidate, reviewer or questioner');
+  if (plan.completedPanel || plan.phase === 'closed') return { allowed: false, reason: 'Synthesis completed; no generation or review may restart.' };
+  retainLedger(plan, launches);
+  const interview = context.interview;
+  const { launched, valid } = participation(plan, launches, undefined, interview);
   if (!delegated(plan.tier)) return { allowed: false, reason: 'Only full or super launches workers.' };
+  if (interview?.phase === 'closed') return { allowed: false, reason: 'The panel is closed.' };
+  if (role === 'questioner') {
+    if (!plan.allocated.questioners || launches.length || (interview && (interview.phase !== 'interview' || interview.issued > 0))) {
+      return { allowed: false, reason: 'A question proposer runs at most once before final generation; failures are not retried.' };
+    }
+  } else if (plan.questioning?.enabled && (!interview || interview.pending ||
+      !['generation', 'review'].includes(interview.phase) || interview.reviewInvalidated || interview.frozenRevision !== interview.revision)) {
+    return { allowed: false, reason: 'Wait for a closed interview and current frozen brief.' };
+  }
+  if (role === 'candidate' && interview?.phase === 'review') return { allowed: false, reason: 'Review has started; generation is closed.' };
   if (plan.tier === 'super') {
     try {
       if (slotRole(slot, plan.allocated) !== role) return { allowed: false, reason: 'Slot does not match worker role.' };
       profileForSlot(plan, slot);
     } catch (error) { return { allowed: false, reason: error.message }; }
-    if (launches.some(launch => launch.slot === slot && launch.valid !== false)) {
+    if (launches.some(launch => launch.slot === slot && launch.valid !== false &&
+        (!plan.questioning?.enabled || launch.role === 'questioner' || launch.briefRevision === interview?.frozenRevision))) {
       return { allowed: false, reason: 'Slot already satisfied or in flight.' };
     }
     const observed = inferenceReceipt(plan, launches, []).attempts;
@@ -211,11 +252,15 @@ export function dispatchEligibility(plan, launches, role, slot) {
   }
   const remaining = plan.maxWorkers - launches.length;
   if (remaining === 0) return { allowed: false, reason: 'Total launch cap exhausted.' };
-  const pending = launches.filter(launch => launch.role === role && launch.valid === undefined).length;
+  const current = launch => !plan.questioning?.enabled || launch.role === 'questioner' || launch.briefRevision === interview?.frozenRevision;
+  const pending = launches.filter(launch => launch.role === role && launch.valid === undefined && current(launch)).length;
   if (valid[`${role}s`] + pending >= plan.allocated[`${role}s`]) {
     return { allowed: false, reason: 'Allocated target already satisfied or in flight; spare cap does not enlarge the panel.' };
   }
-  if (role === 'reviewer' && launches.some(launch => launch.role === 'candidate' && launch.valid === undefined)) {
+  if (launches.some(launch => launch.role === 'questioner' && launch.valid === undefined)) {
+    return { allowed: false, reason: 'Wait for the independent question proposer.' };
+  }
+  if (role === 'reviewer' && launches.some(launch => launch.role === 'candidate' && launch.valid === undefined && current(launch))) {
     return { allowed: false, reason: 'Wait for candidate workers to finish before independent review.' };
   }
   if (role === 'reviewer') return {
@@ -225,16 +270,24 @@ export function dispatchEligibility(plan, launches, role, slot) {
   if (launched.reviewers > 0) return { allowed: false, reason: 'Generation cannot resume after independent review starts.' };
   const reserve = Math.max(plan.allocated.reviewers - launched.reviewers, valid.reviewers > 0 ? 0 : 1);
   return {
-    allowed: remaining > reserve,
-    reason: remaining > reserve ? 'Review capacity remains reserved.' : 'Remaining launches reserved for independent review.',
+    allowed: remaining > reserve + (role === 'questioner' ? 1 : 0),
+    reason: remaining > reserve + (role === 'questioner' ? 1 : 0) ? 'Final generation and review capacity remain reserved.' : 'Remaining launches reserved for independent review.',
   };
+}
+
+function retainLedger(plan, launches) {
+  if (plan.retainedLaunches && (launches.length < plan.retainedLaunches.length ||
+      plan.retainedLaunches.some((recorded, i) => !sameAttempt(recorded, launches[i])))) {
+    throw new RangeError('In-flight recovery must retain the original launch ledger');
+  }
 }
 
 // An in-flight context can finish after synthesis. Its ID, role and slot
 // are immutable. It was still pending when evidence was assessed for reuse.
 function sameAttempt(recorded, current) {
   if (recorded.valid !== undefined) return isDeepStrictEqual(recorded, current);
-  return current?.id === recorded.id && current.role === recorded.role && current.slot === recorded.slot;
+  return current?.id === recorded.id && current.role === recorded.role && current.slot === recorded.slot &&
+    current.briefRevision === recorded.briefRevision;
 }
 
 /**
@@ -245,6 +298,7 @@ function sameAttempt(recorded, current) {
  * options.miniAvailable=false models exhausted time/reasoning for fallback.
  */
 export function executionReceipt(plan, launches, options = {}) {
+  retainLedger(plan, launches);
   const panel = plan.completedPanel;
   if (panel && (!Array.isArray(launches) || launches.length !== panel.launches.length ||
       panel.launches.some((recorded, i) => !sameAttempt(recorded, launches[i])))) {
@@ -269,9 +323,9 @@ export function executionReceipt(plan, launches, options = {}) {
     });
   }
   const { launched, valid, accepted } = participation(panel?.plan ?? plan, launches,
-    panel ? new Set(panel.independentResultIds) : undefined);
+    panel ? new Set(panel.independentResultIds) : undefined, options.interview ?? panel?.interview);
   const reasons = [...plan.reasons];
-  let tier = plan.tier;
+  let tier = panel?.routedTier ?? plan.tier;
   if (delegated(tier) && (!valid.candidates || !valid.reviewers)) {
     tier = 'mini';
     reasons.push('Missing a valid isolated candidate or fresh independent review; degraded to mini.');
@@ -280,7 +334,7 @@ export function executionReceipt(plan, launches, options = {}) {
     tier = 'direct';
     reasons.push('Insufficient time or reasoning for mini; direct fallback preserves uncertainty.');
   }
-  const inference = plan.requestedTier === 'super' ? inferenceReceipt(plan, launches, accepted) : undefined;
+  const inference = plan.requestedTier === 'super' ? inferenceReceipt({ ...plan, tier }, launches, accepted) : undefined;
   if (tier === 'super' && !inference.applied) {
     tier = 'full';
     reasons.push('Super settings or slot coverage not verified; reporting Full with all actual settings and uncertainty.');
@@ -312,6 +366,11 @@ export function executionReceipt(plan, launches, options = {}) {
     workerProvenance, synthesis: 'coordinator', reusedDecision: plan.reusedDecision,
     showReceipt: plan.invoked || plan.tier !== 'direct' || launches.length > 0,
     reasons,
+    ...(plan.questioning?.enabled ? { questioning: { ...plan.questioning.controls, issued: (options.interview ?? panel?.interview)?.issued ?? 0,
+      stopReason: (options.interview ?? panel?.interview)?.stopReason ?? 'pending',
+      briefRevision: (options.interview ?? panel?.interview)?.revision ?? null,
+      reviewedBriefRevision: accepted.find(x => x.role === 'reviewer')?.briefRevision ?? null,
+      reviewInvalidated: (options.interview ?? panel?.interview)?.reviewInvalidated ?? false } } : {}),
     ...(inference ? { inference } : {}),
   };
 }

@@ -12,6 +12,7 @@ coverage/
 .idea/
 .vscode/
 .worktrees/
+.superpowers/
 dist/
 /docs/listings/agent-directories.md
 

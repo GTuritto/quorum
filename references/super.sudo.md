@@ -18,6 +18,8 @@ Quorum.Super {
     inference={defaults?:{model?,effort?}, agents?:{"candidate-1":{model?,effort?},"reviewer-1":{model?,effort?}}}
     normalize natural-language thinking level to effort; not extended-thinking on/off or a numeric token budget
     one-based slots bounded by requested candidate/reviewer counts; reject duplicates, unknown fields/slots, coordinator assignments
+    explicit agentQuestions permits questioner-1 only; questioner-2 or an unrequested questioner slot is invalid
+    questioner fields inherit defaults/session under the same validation, never silently copied from a candidate override
     model/effort = nonempty exact host-supported string | inherit; omitted field inherits; slot field overrides default field
     require at least one concrete model/effort assignment; missing profile => ask one focused question for settings or task-specific allocation brief
     explicit permission to choose profiles => propose task-grounded settings from current host metadata before dispatch; never assume maximum effort
@@ -37,6 +39,7 @@ Quorum.Super {
     retain reduced/unlaunched slot counts and requested profiles; allocation and maxWorkers still come from Full
     freeze resolved profiles for this run; replacements use the failed slot's profile, consume cap and reserve review launches
     pending/successful slot => no duplicate dispatch; generation cannot resume after review begins
+    before review only, a candidate made stale by material correction no longer occupies its current-revision slot; a fresh replacement keeps the slot's frozen profile, original attempt history and cap, with review reserved
     mismatch observed => stop further dispatch for clarification, preserve completed evidence and all spent launches
     return resolvedProfiles(defaults,slotOverrides,provider) // bind this frozen allocation on every native dispatch
   }
@@ -46,6 +49,7 @@ Quorum.Super {
     absent evidence => actual unknown; status=verified|unverified|mismatch|invalid-slot; never fill actual from requested values
     replacements and failed attempts remain visible; summarize unlaunched/reduced slots without exposing anonymous source mapping to reviewers
     super success requires Full's valid independent results AND every allocated slot completed with verified matching settings
+    allocated questioner counts toward settings coverage, not final candidate/reviewer minimum; missing questioner proof cannot be hidden by verified final slots
     valid Full evidence but settings/coverage unverified or mismatched => actual tier full, disclose unapplied Super; no retry to manufacture proof
     insufficient independent results => mini/direct under Full fallback; preserve requestedTier=super, ledger and setting outcomes
     memory-only/capacity fallback => assignments unused, zero setting claims; common receipt remains mandatory

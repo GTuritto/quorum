@@ -7,7 +7,7 @@
 | |_| || |_| || |_| ||  _ < | |_| || |  | |
  \__\_\ \___/  \___/ |_| \_\ \___/ |_|  |_|
 
-                    QUORUM v0.2.2
+                    QUORUM v0.2.3
 ```
 
 **Give your AI assistant a structured second opinion.**
@@ -34,7 +34,7 @@ npx quorum-skill --targets claude
 ```
 
 Run `npx quorum-skill` to detect supported tools, or use `--help` for all options.
-Pin this version with `npx quorum-skill@0.2.2 --targets codex`.
+Pin this version with `npx quorum-skill@0.2.3 --targets codex`.
 
 ## Use it
 
@@ -77,6 +77,25 @@ Use full Quorum with 1 candidate and 1 reviewer to assess this migration.
 Quorum uses your assistant's existing capabilities and needs no separate council
 service. It reports which mode actually ran. Extra review can take more time and
 model usage; verify consequential findings against relevant evidence and tests.
+
+## Interactive questioning
+
+Before a decision, Quorum can frame the options, constraints, evidence and
+unknowns, then ask only questions whose answers could change the result.
+Questioning defaults to automatic with up to three optional questions; ask for
+it on/off or set a different maximum. Say “skip” or “finish questions” to
+continue with the remaining uncertainty. Required permission is still required.
+
+```text
+Use mini Quorum to compare these plans. Questioning on, maximum 2 questions.
+Use full Quorum with agent questions to challenge this decision, maxWorkers 4.
+```
+
+Agent questions are explicit and use the same worker allowance. At cap four,
+one questioner leaves two final candidates plus a fresh reviewer; ordinary Full
+remains three candidates plus one reviewer. Final workers share the current
+answers and corrections. Late corrections invalidate affected results rather
+than silently inheriting old review. See the [guide](docs/guide.md#interactive-questioning).
 
 ## Optional memory
 

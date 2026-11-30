@@ -1,0 +1,98 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-30T21:14:20.727Z",
+  "suiteVersion": 1,
+  "source": {
+    "gitHead": "c507e8b686ebd0586f6fe1bdceebaf22cdd818c0",
+    "dirty": true,
+    "statusAtStart": [
+      "M .gitignore",
+      " M CHANGELOG.md",
+      " M README.md",
+      " M SKILL.md",
+      " M VERSION",
+      " M docs/guide.md",
+      " M docs/testing/staged-loading-smoke.md",
+      " M package.json",
+      " M references/codex-adapter.md",
+      " M references/deliberation.sudo.md",
+      " M references/full.sudo.md",
+      " M references/protocol.sudo.md",
+      " M references/super.sudo.md",
+      " M scripts/deliberation-policy.mjs",
+      " M scripts/package-contract.mjs",
+      " M scripts/super-policy.mjs",
+      " M tests/distribution.test.mjs",
+      " M tests/install.test.mjs",
+      " M tests/node-version-entry.test.mjs",
+      " M tests/protocol-contract.test.mjs",
+      " M tests/test-install.sh",
+      " M tests/version.test.mjs",
+      "?? benchmarks/results/2026-11-30T21-01-06-498Z-c507e8b6-48f956da.json",
+      "?? benchmarks/results/2026-11-30T21-02-50-123Z-c507e8b6-c630e535.json",
+      "?? benchmarks/results/2026-11-30T21-04-23-895Z-c507e8b6-427ec052.json",
+      "?? docs/testing/0.2.3-release.md",
+      "?? docs/testing/0.2.3-smoke.md",
+      "?? references/questioning.sudo.md",
+      "?? scripts/questioning-policy.mjs",
+      "?? tests/questioning-deliberation.test.mjs",
+      "?? tests/questioning-policy.test.mjs"
+    ],
+    "nodeVersion": "v26.7.0"
+  },
+  "qa": {
+    "passed": true,
+    "tests": {
+      "total": 278,
+      "passed": 278,
+      "failed": 0,
+      "installerIntegrationPassed": true
+    },
+    "checks": [
+      {
+        "command": "npm test",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 10440,
+        "outputSha256": "736e2882975cb008d0b125bc87bb991ea7e2013fcbea07992559d273eb60a27d"
+      },
+      {
+        "command": "npm run benchmark:check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 354,
+        "outputSha256": "952157ebf37d16bdf4ccb474e62886dadef87e6eb4a6805b1a96e07eab49265d"
+      },
+      {
+        "command": "npm run dist",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 557,
+        "outputSha256": "3e530c2a3e20a92f91b764d2b873330c948fcca7f50414071993140b799b8744"
+      },
+      {
+        "command": "git diff --check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 19,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "archives": {
+      "passed": true,
+      "files": [
+        {
+          "name": "quorum-skill-0.2.3.tgz",
+          "passed": true
+        },
+        {
+          "name": "quorum-skill-0.2.3.zip",
+          "passed": true
+        }
+      ]
+    },
+    "baseline": "2026-11-30T21-04-23-895Z-c507e8b6-427ec052.json",
+    "changeInPassedTests": 0
+  },
+  "benchmark": null
+}

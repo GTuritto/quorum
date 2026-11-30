@@ -22,6 +22,12 @@ CodexBinding {
   }
   Memory: only after memory.sudo.md is loaded, bind canonical Memory to installed references/memory.mjs; global means Quorum's local user store, never host memory
   Output { portable Decision + required receipt; coordinator synthesis; no hidden deliberation }
+  Interaction {
+    after QuestioningGate loads its rules, use native input if available or an ordinary conversational reply boundary
+    async input returning a pending handle is not an answer; await the actual correlated user reply before final generation
+    no supported reply boundary => disclose optional questioning unavailable; no question worker; required authorization still blocks affected action
+    do not change global settings, manufacture replies, count user turns as worker launches, or hide delegated calls as coordinator work
+  }
   authority: worker analysis never authorizes commit/push/deploy/publish/messages/purchases/deletion
 }
 ```

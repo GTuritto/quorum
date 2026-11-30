@@ -7,6 +7,25 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+## [0.2.3] - 2026-11-30
+
+### Added
+
+- Neutral shared decision briefs and bounded optional questioning for the
+  0.2.3 capability. Ask decision-changing questions one at a time;
+  deduplicate unknowns, preserve answer provenance and corrections, and support
+  skip/finish without inventing facts or bypassing required authorization.
+- Explicit agent-question discovery under the same launch allowance: one
+  questioner, two final candidates and a fresh reviewer at the default cap of
+  four. Ordinary Full retains three candidates and one reviewer.
+- Revision-bound final evaluation, stale-input invalidation, separate questioner
+  receipts and Super profile/actual-setting coverage. Keep preflight recovery
+  distinct from closed-panel recovery and remove withdrawn history from briefs.
+
+See the [release verification](docs/testing/0.2.3-release.md) and
+[acceptance procedure](docs/testing/0.2.3-smoke.md) for observed evidence and
+remaining host limits. No comparative decision-quality improvement is claimed.
+
 ## [0.2.2] - 2026-11-20
 
 ### Added

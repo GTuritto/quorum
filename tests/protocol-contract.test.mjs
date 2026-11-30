@@ -287,7 +287,7 @@ test('withdrawal after worker synthesis enters the original closed panel guard b
   const full = await read("references/full.sudo.md");
   const run = core.slice(core.indexOf("    evaluateFromRouting("));
   const retain = run.indexOf("Full.recoverCompletedPanel(priorPlan,ledger");
-  assert.ok(retain >= 0 && retain < run.indexOf("plan = allocate("));
+  assert.ok(retain >= 0 && retain < run.indexOf("else plan = prepareTierPlan("));
   assert.match(run, /evaluateFromRouting\(resolved,ledger,plan\)/);
   assert.match(full, /dispatchEligibility[^\n]*closed/);
   assert.match(full, /admission = dispatchEligibility\(priorPlan,ledger,phase=closed\)/);

@@ -1,6 +1,6 @@
 {
   "name": "quorum-skill",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Structured second opinions for AI assistants: challenge plans, compare options, review code, and examine consequential decisions.",
   "keywords": [
     "agent-skills",
@@ -56,6 +56,7 @@
     "references/memory.mjs",
     "references/memory.sudo.md",
     "references/protocol.sudo.md",
+    "references/questioning.sudo.md",
     "references/super.sudo.md"
   ],
   "publishConfig": {

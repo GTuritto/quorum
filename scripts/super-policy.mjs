@@ -25,8 +25,8 @@ function profile(value, label) {
 }
 
 export function slotRole(slot, counts) {
-  const match = /^(candidate|reviewer)-([1-9]\d*)$/.exec(slot);
-  if (!match || !Number.isSafeInteger(Number(match[2])) || Number(match[2]) > counts[`${match[1]}s`]) {
+  const match = /^(candidate|reviewer|questioner)-([1-9]\d*)$/.exec(slot);
+  if (!match || !Number.isSafeInteger(Number(match[2])) || Number(match[2]) > (counts[`${match[1]}s`] ?? 0)) {
     throw new TypeError(`Unknown or out-of-range agent slot: ${slot}`);
   }
   return match[1];
@@ -118,6 +118,6 @@ export function inferenceReceipt(plan, launches, accepted) {
   const applied = plan.tier === 'super' && acceptedAttempts.length > 0 &&
     acceptedAttempts.every(attempt => attempt.status === 'verified') &&
     uniqueSlots.size === acceptedAttempts.length &&
-    uniqueSlots.size === plan.allocated.candidates + plan.allocated.reviewers;
+    uniqueSlots.size === plan.allocated.candidates + plan.allocated.reviewers + (plan.allocated.questioners ?? 0);
   return { applied, requested: plan.requestedInference, attempts };
 }

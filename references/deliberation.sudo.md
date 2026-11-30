@@ -5,13 +5,14 @@ Every full condition below also applies to super, including fallback and provena
 
 ```sudo
 Quorum {
-  Candidate { id; proposal?; evidence=[]; assumptions=[]; uncertainties=[]; options?; provenance }
+  Candidate { id; proposal?; evidence=[]; assumptions=[]; uncertainties=[]; options?; provenance; briefRevision?; answerImpact=[] }
   Option {
     id; kind=baseline|exploratory; proposal; mechanism; expectedBenefit
     evidenceOrAnalogy=[]; materialAssumptions=[]; constraints=[]; uncertainties=[]
     validationExperiment? { assumptionTested; supportingObservation; rejectingObservation; expectedEffort? }
   }
   Review {
+    briefRevision? // must match current frozen brief when optional questioning ran
     exactlyOne(candidateId, optionId); supportedClaims=[]; unsupportedClaims=[]
     failureConditions=[]; materialRisks=[]; missedConsiderations=[]; ranking?
   }
@@ -26,6 +27,8 @@ Quorum {
     generators: problem + minimum necessary context + distinct frame + schema; no ranking/evaluation/winner
     inactive exploration => Candidate proposals; mini uses separate lens perspectives in one context
     full generators: isolated, no peer outputs/communication, no tools/mutations, no recursive Quorum/ADHD
+    questioning active => all final candidates receive same frozen brief/answers/corrections/unknowns; report material answer uptake
+    question-only artifacts are never final candidates or independent alternative generation; no false claim of candidate reassessment
     stop adding candidates when assumptions repeat; disclose reduced panel
   }
   Anonymize {
@@ -36,6 +39,7 @@ Quorum {
   ReviewPolicy {
     generate all before review; no candidates after review starts
     fresh independent reviewer != generator; no peer reviews before own submission
+    questioning active => reviewer sees same current frozen revision + anonymous final artifacts; exclude stale results and withdrawn content
     one reviewer => all lenses; multiple => collective coverage of all three under same rubric
     judge claims/artifacts, never author; record agreement/disagreement + unsupported claims + missed considerations
     check factual entailment: labels do not prove operational preconditions (single-user/offline != single-writer); missing preconditions remain assumptions + failure conditions
@@ -50,6 +54,7 @@ Quorum {
     rank using stable valid reviews without role preference; combine supported insights, do not copy top rank
     resolve only evidence-supported disagreements; retain material dissent + viable minority findings
     audit accepted claims against original facts/evidence; reviewer agreement != verification; never promote assumptions to facts or dismiss unexcluded failure modes
+    after questioning, bind claims to current brief and actual review revision; a correction during/after review cannot inherit old independent-review status
     retain unknowns; prefer practical/reversible choices when otherwise comparable
     exploration => grounded recommendation + worthwhile alternatives + smallest actionable validation experiment
     test states assumption, observable support/rejection, effort when estimable; weak support => recommend experiment

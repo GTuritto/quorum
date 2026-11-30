@@ -1,5 +1,15 @@
 # Staged-loading verification
 
+The unreleased 0.2.3 path adds references/questioning.sudo.md at QuestioningGate.
+Verify it loads before optional question planning, native input, answer-sheet
+operations or questioner allocation. Routine Direct, leading Direct:, off/zero
+optional questioning and storage-only operations skip it. Required input and
+authorization remain core work. Explicit meaningful Direct questioning loads
+the interview contract without requiring unrelated Full/delegation contracts.
+Run the [questioning acceptance cases](0.2.3-smoke.md), including real replies,
+corrections, failed proposers and in-flight versus closed recovery. Historical
+token totals below are not current measurements for the changed payload.
+
 The table below is historical 0.1.81 evidence. The 0.2.0 global-memory
 candidate extends `references/memory.sudo.md`; its static token totals and
 host behavior must be measured again before a new staged-loading claim.

@@ -12,6 +12,8 @@ Quorum {
     request; context?; activeGoal?; explicitGoalIntent=false; runtimeCapabilities?; budget?
     level = auto // auto|direct|mini|full|super; request-scoped
     exploration = auto // auto|on|off; request-scoped; explicit on/off override inference
+    questioning = auto // auto|on|off; optional interview, never an authorization bypass
+    maxQuestions = 3; agentQuestions = false // request-scoped; not extra worker allowance
     candidates?; reviewers?; maxWorkers?; conversationDecision?; inference? // Super model/effort profiles
     signals { exploratoryIntent=false; newAlternatives=false }
   }
@@ -33,6 +35,8 @@ Quorum {
     reset on unrelated request; natural language, not installer flags or saved settings
     inference requires explicit super; auto never selects super; Direct: discards inference without reading Super
     level/exploration enums; counts safe integers: candidates/reviewers positive, maxWorkers nonnegative
+    questioning enum auto|on|off; maxQuestions nonnegative safe integer; agentQuestions boolean
+    leading Direct: also discards unused questioning controls; explicit level=direct validates them
     invalid => ask one focused clarification; pause dependent execution until resolved; counts alone never force full
     leading "Direct:" => ignore all unused deliberation controls, even invalid ones
     explicit level=direct without prefix => validate controls
@@ -74,9 +78,25 @@ Quorum {
     recommendation; acceptedClaims=[]; rejectedClaims=[]; resolvedDisagreements=[]
     remainingUncertainty=[]; confidence?; nextAction?
   }
+  DecisionBrief {
+    meaningful decisions: same neutral decision, desired outcome, hard constraints, current evidence/provenance, unknowns and available options
+    preserve only attributed user preferences; never infer a favorite, false binary or preferred conclusion
+    include waiting/current approach when relevant; observations that could change the decision remain proposed until observed
+    current request only; factual corrections supersede earlier values; required authorization stays under Authority
+  }
+  QuestioningGate {
+    routine answers, leading Direct:, storage-only, off or maxQuestions=0 => no optional interview
+    auto => only a missing user answer that could materially change the decision; on never invents filler
+    before optional question planning, proposer allocation, answer-sheet operations or native interaction:
+      requireRead("references/questioning.sudo.md")
+    no module => disclose and stop affected questioning; do not claim questions, answers or agent coverage
+    minimal DecisionBrief and required Authority resolution remain in core when the feature is inactive
+  }
   RecoveryCapsule {
     schemaVersion; goalId?; goalRevision?; lastCompletedStage; artifactSummaries=[]
     materialAssumptions=[]; unresolvedQuestions=[]; budgetUsed?; nextAction?; receipts=[]
+    questioning? { briefRevision; answerSheetSummary; pendingQuestionId?; issued; stopReason?; phase; launchLedger }
+    withdrawn history is excluded even from correction history/capsule excerpts; scope/ID invalidation markers may remain
   }
   resolveExploration(input, signals) {
     if (input.exploration == on) return true
@@ -105,13 +125,17 @@ Quorum {
     remaining = cap - ledger.totalLaunches // original request cap; all prior attempts still count
     if (remaining < 2 || !isolatedWorkersAvailable) return miniPlan(cap, disclosedReason)
     reviewers = min(requestedReviewers, remaining - 1)
+    questioners = agentQuestions && questioningEligible && interviewNotYetClosed && nativeOrConversationalReplyAvailable && remaining - reviewers >= 2 ? 1 : 0
+    remaining -= questioners // same cap; reserve one final candidate and the planned review before proposing
     candidates = min(requestedCandidates, remaining - reviewers)
+    questioner unavailable => coordinator questions, disclose limited independent discovery; Direct/Mini always zero questioners
     disclose reductions; candidates==1 => disclose limited independent alternative generation
     // no fixed upper panel size beyond targets, cap, host limits; cap never enlarges targets
-    return FullPlan(candidates, reviewers, cap, tier)
+    return FullPlan(candidates, reviewers, cap, tier, questioners) // includes allocated.questioners, original controls/cap and per-role slots
   }
   ProvenanceReceipt {
     requestedTier; tier; requestedCandidates; requestedReviewers; launchedCandidates; launchedReviewers
+    requestedQuestioners=0; launchedQuestioners=0; validQuestioners=0 // question-only output never a valid final candidate
     totalLaunches; validCandidates; validReviewers; maxWorkers; requestedExploration; explorationApplied
     maxWorkers=plan.cap even for direct|mini; never replace the configured cap with totalLaunches
     synthesis=coordinator; isolationMethod; modelProvenance; workerProvenance?; budgetEvents=[]; degradationEvents=[]
@@ -131,7 +155,8 @@ Quorum {
     memory-use output gate: for each candidate, including withdrawn records, print original exact ID and scope, disposition and material reason, evidence checked, final helper outcome and actual fallback; report project matched/returned/omitted/truncated once when the helper supplies them. Never repeat a withdrawn claim or label. Verify fields in the final answer.
     pre-save check never satisfies final reliance after forget: require a new exact-ID helper call after the last forget before reporting a dependent recommendation
     exact global read receipt: report found, missing, denied or actual error without search counts. Include initial source scope and sourceState, destination, global ID and admission ID when returned; if a final read was denied say so without inventing new source/admission data
-    compact receipt: requestedTier->tier; launchedCandidates+launchedReviewers=totalLaunches; maxWorkers; modelProvenance; explorationApplied; reductions/fallback if any
+    compact receipt: requestedTier->tier; launchedQuestioners+launchedCandidates+launchedReviewers=totalLaunches; maxWorkers; modelProvenance; explorationApplied; reductions/fallback if any
+    if questioning ran: mode, issued/maxQuestions, stop reason, current/reviewed brief revisions, actual independent question coverage
     render resolved enum/numeric values, never variable names/placeholders; requestedTier=user's requested level or auto, not inferred actual tier
     storageOnly: actualTier=direct, launches=0+0=0, modelProvenance=none, explorationApplied=false; retain requestedTier + configured cap; precede with actual project + helper outcome/ID
   }
@@ -146,11 +171,13 @@ Quorum {
     if (needsModeChoice(input)) { showModeChoice(ModeChoice); awaitChoiceAndTaskBeforeDependentWork(input) }
     if (beginsWith(input.request,"Direct:")) {
       input = removePrefixAndIgnoreDeliberationControls(input); input.level=direct; input.exploration=auto
+      input.directPrefix=true; input.questioning=off; input.maxQuestions=0; input.agentQuestions=false // retain bypass after literal prefix removal
     } else {
       if (input.level == super) requireRead("references/super.sudo.md")
       validateControlsOrAskOneFocusedQuestion(input) // includes Super.Controls when requested, before dependent work
     }
     resolved = resolveRequiredInputs(input) // retain required input handling on Direct
+    resolved.brief = neutralBriefFromCurrentFacts(resolved,DecisionBrief) // no optional interview, automatic persistence or guessed evidence
     goal = attachGoal(resolved) // explicit creation only; respect Goals + host binding
     if (hasExplicitMemoryIntent(resolved)) requireRead("references/memory.sudo.md")
     memory = hasExplicitMemoryIntent(resolved) ? resolveExplicitMemoryIntent(resolved) : {hasExplicitOperation:false, storageOnly:false}
@@ -172,24 +199,50 @@ Quorum {
       resolved.context += onlyCompatibleSupport(reliance) // keep other dispositions for receipt only
     }
     ledger = appendOnlyLaunchLedgerForThisRequest // initialize once, including zero-launch tiers
+    prepareTierPlan(resolved,selectedTier,signals,ledger) {
+      if (selectedTier in [mini,full,super]) requireRead("references/deliberation.sudo.md")
+      if (selectedTier in [full,super]) requireRead("references/full.sudo.md") // before capability discovery/allocation/dispatch
+      if (!memory.storageOnly && eligibleOptionalQuestioning(resolved,signals,QuestioningGate)) requireRead("references/questioning.sudo.md")
+      plan = allocate(resolved,selectedTier,ledger)
+      if (input.level == super) plan.inference = Super.prepare(plan,input,runtimeCapabilities)
+      return plan // every zero-launch reroute goes through these same feature/capability/settings gates
+    }
     evaluateFromRouting(resolved,ledger,priorPlan?) {
       effort = ReasoningPolicy?.chooseEffort(resolved) ?? permittedCurrentEffort
       signals = assessTaskEvidenceConstraintsAndMaterialUncertainty(resolved)
       resolved.explorationActive = resolveExploration(resolved,signals)
       selectedTier = memory.storageOnly ? direct : route(resolved.request,signals,resolved.explorationActive)
       if (selectedTier == direct) resolved.explorationActive=false
-      if (selectedTier in [mini,full,super]) requireRead("references/deliberation.sudo.md")
-      if (selectedTier in [full,super]) requireRead("references/full.sudo.md") // before capability discovery/allocation/dispatch
-      if (ledger.totalLaunches > 0) {
+      if (ledger.totalLaunches > 0 && priorPlan?.phase not in [preflight,generation]) {
         // Withdrawal occurs after synthesis. The original panel and its frozen slots stay closed, even if the new route is Full/Super and capacity remains.
+        requireRead("references/deliberation.sudo.md")
         requireRead("references/full.sudo.md") // use the original Full contract even if the fresh route is Mini/Direct
         return Full.recoverCompletedPanel(priorPlan,ledger,selectedTier,resolved) // no new allocation or execution of that panel
       }
-      plan = allocate(resolved,selectedTier,ledger)
-      if (input.level == super) plan.inference = Super.prepare(plan,input,runtimeCapabilities) // before any worker dispatch
+      if (ledger.totalLaunches > 0) {
+        requireRead("references/full.sudo.md")
+        requireRead("references/questioning.sudo.md") // load before restoring an in-flight interview/answer sheet after context loss
+        plan = Full.resumeInFlight(priorPlan,ledger,resolved) // restore original tier/controls/slots/profiles, interview and immutable dispatch revisions; no reroute/reallocation
+      } else plan = prepareTierPlan(resolved,selectedTier,signals,ledger)
+      if (optionalQuestioningActive(resolved) && resolved.questioningState?.phase not in [generation,review,closed]) {
+        plan.phase=preflight // collect resumes an existing pending ID/sheet; never resets issued count or reissues a question
+        resolved.questioningState = Questioning.collect(resolved,plan,ledger) // may await native/user reply; pending is not an answer
+        if (history informed brief) reassessApplicabilityAgainstCorrectedFactsAndWithdrawUnsupportedContent(resolved,Memory)
+        resolved.brief = Questioning.freezeCurrent(resolved.questioningState)
+        resolved = applyEffectiveBriefFactsAndProvenance(resolved) // routing uses corrected constraints, never old compatible-history signals
+        if (ledger.totalLaunches == 0) {
+          signals = assessTaskEvidenceConstraintsAndMaterialUncertainty(resolved)
+          resolved.explorationActive = resolveExploration(resolved,signals)
+          selectedTier = route(resolved.request,signals,resolved.explorationActive)
+          if (selectedTier == direct) resolved.explorationActive=false
+          plan = prepareTierPlan(resolved,selectedTier,signals,ledger) // close interview retained; a newly selected Full must load/check its features before any execution
+        }
+      }
+      plan.phase=generation // positive preflight ledger is not a closed panel; retain in-flight attempts on resume
       result = memory.storageOnly ? executeMemory(memory)
         : plan.tier == direct ? executeDirect(resolved) // no feature-module symbols or worker dispatch
         : execute(plan, Generation, Anonymize, ReviewPolicy, plan.tier in [full,super] ? Full : none, Synthesis, Failure)
+      plan.phase=closed // no subsequent generation, including on memory withdrawal or late correction
       return result, plan, actualTierAfterExecution
     }
     result, plan, finalTier = evaluateFromRouting(resolved,ledger)
@@ -201,6 +254,7 @@ Quorum {
       check = observedOff ? captureOutcome : recheckExactRecords(reliance, Memory); checks += {boundary,check}
       if (observedOff || any required check failed) {
         resolved = independentCurrentInputs(resolved) // retain original requested controls and authorized current facts; discard all historical support and dependent signals
+        if (resolved.questioningState exists) Questioning.withdrawHistoricalSupportFromBriefHistoryAndCapsule(resolved)
         markWithdrawn(reliance,check) // preserve original IDs, assessments and receipts
         result, plan, finalTier = evaluateFromRouting(resolved,ledger,plan)
         // Recompute signals, exploration and route; allocate only before the first launch. Never replay memory operations. Keep every prior launch and exclude findings dependent on withdrawn history from the new synthesis.

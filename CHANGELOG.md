@@ -7,6 +7,35 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## Unreleased
 
+No unreleased changes recorded.
+
+## [0.2.4] - 2026-12-06
+
+### Added
+
+- Bounded 0.2.4 task-aware perspective handoffs: explicit open-ended emphasis,
+  exclusions, candidate positions and evidence-qualified optional coverage within
+  the existing allocation. Preserve all facts, review lenses, phase boundaries,
+  Super profiles and memory-withdrawal rules. The bounded comparative gates pass; fixed presets and broader host
+  adoption remain separately gated.
+- Development-policy integration and regression coverage for perspective
+  validation, guarded handoffs, current evidence, reduced caps and recovery.
+
+### Clarified
+
+- Full records immutable actual dispatched inputs for ordinary no-interview work;
+  interview revision fields are required only when questioning ran. No synthetic
+  revision, new counter or additional legacy recovery path is introduced.
+
+- Claude Full binding distinguishes fresh non-fork context isolation from model
+  identity, filesystem separation and tool availability. Receipts reconcile all
+  role counts, exact enum values, retained spend and valid independent questions.
+- Proposed diagnostic checks must distinguish competing explanations before
+  their outcomes can substantiate a causal conclusion.
+- Development-only native evidence validation and scoped tool-denial/filtering
+  fixtures; corrected pilot/held-out gates pass on the recorded Claude surface.
+  Earlier failures and broader host/settings limits remain explicit.
+
 ## [0.2.3] - 2026-11-30
 
 ### Added

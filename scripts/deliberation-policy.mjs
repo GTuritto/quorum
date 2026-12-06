@@ -20,6 +20,108 @@ function integer(value, minimum, name) {
   return value;
 }
 
+// Host-supplied semantic normalization, not a catalog, router or language parser.
+function normalizePerspectives(value, targets) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) ||
+      Object.keys(value).some(key => !['include', 'exclude', 'concerns', 'assignments'].includes(key))) {
+    throw new TypeError('perspectives must contain include, exclude, concerns or assignments');
+  }
+  const text = value => {
+    if (typeof value !== 'string' || !value.trim() || value.length > 2000) throw new TypeError('Perspective text must be nonempty and bounded');
+    return value.trim();
+  };
+  const list = values => {
+    if (!Array.isArray(values) || values.length > 100) throw new TypeError('Perspective lists must be bounded arrays');
+    return [...new Map(values.map(value => { const name = text(value); return [name.toLowerCase(), name]; })).values()];
+  };
+  const include = list(value.include === undefined ? [] : value.include), exclude = list(value.exclude === undefined ? [] : value.exclude);
+  const excluded = new Set(exclude.map(name => name.toLowerCase()));
+  if (include.some(name => excluded.has(name.toLowerCase()))) throw new TypeError('Conflicting included and excluded perspective');
+  const requestedAssignments = value.assignments === undefined ? [] : value.assignments;
+  if (!Array.isArray(requestedAssignments) || requestedAssignments.length > targets.candidates) throw new TypeError('Assignments exceed requested candidate targets');
+  const positions = new Set();
+  const assignments = requestedAssignments.map(item => {
+    if (!item || typeof item !== 'object' || Array.isArray(item) ||
+        Object.keys(item).some(key => !['position', 'domain', 'frame', 'concern', 'reason', 'sourceIds'].includes(key))) throw new TypeError('Invalid perspective assignment');
+    const position = integer(item.position, 1, 'candidate position');
+    if (position > targets.candidates || positions.has(position)) throw new TypeError('Duplicate or out-of-range candidate position');
+    positions.add(position);
+    const assignment = { position, concern: text(item.concern) };
+    for (const key of ['domain', 'frame', 'reason']) if (item[key] !== undefined) assignment[key] = text(item[key]);
+    if ([assignment.domain, assignment.frame].some(name => name && excluded.has(name.toLowerCase()))) throw new TypeError('Assignment uses an excluded perspective');
+    if (item.sourceIds !== undefined) {
+      if (!Array.isArray(item.sourceIds) || item.sourceIds.length > 100) throw new TypeError('Source IDs must be a bounded array');
+      assignment.sourceIds = [...new Set(item.sourceIds.map(text))];
+    }
+    return assignment;
+  });
+  return { include, exclude, concerns: list(value.concerns === undefined ? [] : value.concerns), assignments };
+}
+
+/** Prepare an existing candidate dispatch, never allocate or launch a worker.
+ * The host supplies the complete neutral facts and judges semantic relevance.
+ * Store the returned snapshot with the attempt BEFORE dispatch; keep it private
+ * when anonymizing. A correction can change only independently eligible work.
+ */
+export function candidateHandoff(plan, launches, position, brief, context = {}) {
+  integer(position, 1, 'candidate position');
+  if (position > plan.allocated.candidates) throw new RangeError('Candidate position is unused or outside the allocation');
+  const eligibility = dispatchEligibility(plan, launches, 'candidate', plan.tier === 'super' ? `candidate-${position}` : undefined, { ...context, currentBrief: brief });
+  if (!eligibility.allowed) throw new Error(eligibility.reason);
+  if (launches.some(x => x.role === 'candidate' && (x.position ?? x.assignment?.position) === position && x.valid !== false &&
+      (!plan.questioning?.enabled || x.briefRevision === context.interview?.frozenRevision) &&
+      (x.dispatchContext === undefined || isDeepStrictEqual(x.dispatchContext, brief)))) throw new Error('Candidate position already satisfied or in flight');
+  if (!brief || typeof brief !== 'object' || Array.isArray(brief)) throw new TypeError('A complete neutral brief is required');
+  const requested = context.assignment === undefined ? plan.perspectives?.assignments.find(item => item.position === position) :
+    normalizePerspectives({ ...plan.perspectives, assignments: [context.assignment] }, plan.targets).assignments[0];
+  if (requested && requested.position !== position) throw new TypeError('Assignment must retain the candidate position');
+  const withdrawn = new Set(context.withdrawnSourceIds ?? []);
+  if (requested?.sourceIds?.some(id => withdrawn.has(id))) throw new Error('Withdrawn assignment support requires fresh independent emphasis');
+  return { position, dispatchContext: structuredClone(brief),
+    ...(plan.questioning?.enabled ? { briefRevision: context.interview.frozenRevision } : {}),
+    ...(requested ? { assignment: structuredClone(requested) } : {}) };
+}
+
+function perspectiveReceipt(plan, launches, accepted, options) {
+  if (!plan.perspectives) return undefined;
+  const withdrawn = new Set(options.withdrawnSourceIds ?? []);
+  const safe = item => !item.sourceIds?.some(id => withdrawn.has(id));
+  const evidence = options.coverage ?? [];
+  if (!Array.isArray(evidence)) throw new TypeError('Coverage must be coordinator-assessed evidence records');
+  for (const item of evidence) {
+    if (!item || Object.keys(item).some(key => !['attemptId', 'concern', 'finding', 'evidence', 'sourceIds'].includes(key)) ||
+        typeof item.attemptId !== 'string' || typeof item.concern !== 'string' ||
+        typeof item.finding !== 'string' || !item.finding.trim() || !Array.isArray(item.evidence) ||
+        !item.evidence.length || item.evidence.some(x => typeof x !== 'string' || !x.trim()) ||
+        (item.sourceIds !== undefined && (!Array.isArray(item.sourceIds) || item.sourceIds.some(x => typeof x !== 'string')))) {
+      throw new TypeError('Coverage requires an attempt, concern, substantive finding and evidence');
+    }
+  }
+  const jobs = [...plan.perspectives.assignments];
+  for (const attempt of launches.filter(x => x.role === 'candidate' && x.assignment)) {
+    if (!jobs.some(job => isDeepStrictEqual(job, attempt.assignment))) jobs.push(attempt.assignment);
+  }
+  const supportedConcerns = new Set();
+  const records = jobs.map(current => {
+    const attempts = launches.filter(x => x.role === 'candidate' && isDeepStrictEqual(x.assignment, current));
+    if (!safe(current)) return { position: current.position, status: 'withdrawn' };
+    normalizePerspectives({ ...plan.perspectives, assignments: [current] }, plan.targets);
+    const supported = evidence.filter(item => safe(item) && item.concern === current.concern &&
+      attempts.some(attempt => attempt.id === item.attemptId && accepted.includes(attempt) && safe(attempt.assignment) &&
+        isDeepStrictEqual(attempt.assignment, current)));
+    if (supported.length) for (const name of [current.concern, current.domain, current.frame].filter(Boolean)) supportedConcerns.add(name.toLowerCase());
+    return { position: current.position, concern: current.concern,
+      status: current.position > plan.allocated.candidates ? 'unused' : supported.length ? 'supported' : attempts.length ? 'attempted' : 'assigned',
+      attempts: attempts.map(x => x.id), findings: structuredClone(supported) };
+  });
+  const withdrawnLabels = new Set(jobs.filter(item => !safe(item))
+    .flatMap(item => [item.concern, item.domain, item.frame]).filter(Boolean).map(x => x.toLowerCase()));
+  return { records, excluded: [...plan.perspectives.exclude],
+    unaddressed: [...new Set([...plan.perspectives.include, ...plan.perspectives.concerns])]
+      .filter(x => !supportedConcerns.has(x.toLowerCase()) && !withdrawnLabels.has(x.toLowerCase())),
+    evidenceScope: 'coordinator-assessed artifact coverage, not verified expertise or effectiveness' };
+}
+
 /**
  * Input: level, exploration, directPrefix (already recognized leading Direct:),
  * candidates, reviewers, maxWorkers, invoked; capabilities
@@ -53,6 +155,7 @@ export function planDeliberation(input = {}, completedRun) {
     reviewers: integer(input.reviewers === undefined ? defaults.reviewers : input.reviewers, 1, 'reviewers'),
   };
   if (controls.agentQuestions) targets.questioners = 1;
+  const perspectives = !bypass && input.perspectives !== undefined ? normalizePerspectives(input.perspectives, targets) : undefined;
   if (!bypass && input.inference !== undefined && requestedTier !== 'super') {
     throw new TypeError('inference assignments require explicit level=super');
   }
@@ -127,6 +230,7 @@ export function planDeliberation(input = {}, completedRun) {
       independentResultIds: independentResultIds.filter(id => finished.has(id)),
       routedTier: tier,
       interview: completedRun.interview ? structuredClone(completedRun.interview) : undefined,
+      ...(completedRun.brief ? { brief: structuredClone(completedRun.brief) } : {}),
     };
     const recovered = { ...original, tier, completedPanel, reusedDecision: false,
       explorationActive: explorationRequested && tier !== 'direct',
@@ -175,13 +279,14 @@ export function planDeliberation(input = {}, completedRun) {
   }
   return {
     requestedTier, requestedExploration, tier, explorationActive, targets, allocated, maxWorkers, reusedDecision, reasons, questioning,
+    ...(perspectives && !input.storageOnly ? { perspectives } : {}),
     ...(requestedInference ? { requestedInference, inference } : {}),
     invoked: input.invoked === true || bypass || input.level !== undefined || input.exploration !== undefined ||
-      explicitCounts || input.maxWorkers !== undefined || input.questioning !== undefined || input.agentQuestions !== undefined || input.maxQuestions !== undefined,
+      explicitCounts || input.maxWorkers !== undefined || input.questioning !== undefined || input.agentQuestions !== undefined || input.maxQuestions !== undefined || input.perspectives !== undefined,
   };
 }
 
-function participation(plan, launches, independentResultIds, interview) {
+function participation(plan, launches, independentResultIds, interview, currentBrief) {
   if (!Array.isArray(launches)) throw new TypeError('launches must be an array');
   if (!delegated(plan.tier) && launches.length) throw new RangeError('Direct and mini plans permit zero worker launches');
   if (launches.length > plan.maxWorkers) throw new RangeError('Worker launch cap exceeded, including failures and replacements');
@@ -192,6 +297,9 @@ function participation(plan, launches, independentResultIds, interview) {
   const candidateIds = new Set(launches.filter(item => item.role !== 'reviewer').map(item => item.id));
   const accepted = [];
   const lastCandidateIndex = launches.reduce((last, launch, index) => launch.role === 'candidate' ? index : last, -1);
+  const binding = currentBrief ?? launches.find(x => x.role === 'candidate' && x.valid === true && x.isolated === true &&
+    (!independentResultIds || independentResultIds.has(x.id)) && x.dispatchContext !== undefined &&
+    (!plan.questioning?.enabled || x.briefRevision === interview?.frozenRevision))?.dispatchContext;
   for (const [index, launch] of launches.entries()) {
     if (!roles.includes(launch.role) || (launch.role === 'questioner' && !plan.targets.questioners)) throw new TypeError('Worker role must match the requested candidate, reviewer or questioner');
     if (typeof launch.id !== 'string' || !launch.id.trim()) throw new TypeError('Worker id must be a nonempty context identifier');
@@ -203,9 +311,11 @@ function participation(plan, launches, independentResultIds, interview) {
       !launches.slice(0, index).some(x => x.role !== 'questioner')) ||
       (launch.role === 'reviewer' && launch.fresh === true && launch.independent === true && !candidateIds.has(launch.id) && valid.candidates > 0 && index > lastCandidateIndex);
     const revision = !plan.questioning?.enabled || launch.role === 'questioner' ||
-      (interview && ['generation', 'review', 'closed'].includes(interview.phase) && !interview.reviewInvalidated &&
+      (interview && Number.isSafeInteger(interview.frozenRevision) && interview.frozenRevision >= 0 &&
+       ['generation', 'review', 'closed'].includes(interview.phase) && !interview.reviewInvalidated &&
        interview.frozenRevision === interview.revision && launch.briefRevision === interview.frozenRevision);
-    const usable = (!independentResultIds || independentResultIds.has(launch.id)) && revision;
+    const bound = launch.role === 'questioner' || binding === undefined || isDeepStrictEqual(launch.dispatchContext, binding);
+    const usable = (!independentResultIds || independentResultIds.has(launch.id)) && revision && bound;
     if (unique && launch.valid === true && launch.isolated === true && independent && usable) {
       valid[key]++;
       accepted.push(launch);
@@ -224,18 +334,18 @@ export function dispatchEligibility(plan, launches, role, slot, context = {}) {
   if (plan.completedPanel || plan.phase === 'closed') return { allowed: false, reason: 'Synthesis completed; no generation or review may restart.' };
   retainLedger(plan, launches);
   const interview = context.interview;
-  const { launched, valid } = participation(plan, launches, undefined, interview);
+  const { launched, valid } = participation(plan, launches, undefined, interview, context.currentBrief);
   if (!delegated(plan.tier)) return { allowed: false, reason: 'Only full or super launches workers.' };
   if (interview?.phase === 'closed') return { allowed: false, reason: 'The panel is closed.' };
   if (role === 'questioner') {
     if (!plan.allocated.questioners || launches.length || (interview && (interview.phase !== 'interview' || interview.issued > 0))) {
       return { allowed: false, reason: 'A question proposer runs at most once before final generation; failures are not retried.' };
     }
-  } else if (plan.questioning?.enabled && (!interview || interview.pending ||
+  } else if (plan.questioning?.enabled && (!interview || !Number.isSafeInteger(interview.frozenRevision) || interview.frozenRevision < 0 || interview.pending ||
       !['generation', 'review'].includes(interview.phase) || interview.reviewInvalidated || interview.frozenRevision !== interview.revision)) {
     return { allowed: false, reason: 'Wait for a closed interview and current frozen brief.' };
   }
-  if (role === 'candidate' && interview?.phase === 'review') return { allowed: false, reason: 'Review has started; generation is closed.' };
+  if (role === 'candidate' && (interview?.phase === 'review' || plan.phase === 'review-started')) return { allowed: false, reason: 'Review has started; generation is closed.' };
   if (plan.tier === 'super') {
     try {
       if (slotRole(slot, plan.allocated) !== role) return { allowed: false, reason: 'Slot does not match worker role.' };
@@ -286,8 +396,9 @@ function retainLedger(plan, launches) {
 // are immutable. It was still pending when evidence was assessed for reuse.
 function sameAttempt(recorded, current) {
   if (recorded.valid !== undefined) return isDeepStrictEqual(recorded, current);
-  return current?.id === recorded.id && current.role === recorded.role && current.slot === recorded.slot &&
-    current.briefRevision === recorded.briefRevision;
+  return current?.id === recorded.id && current.role === recorded.role && current.slot === recorded.slot && current.position === recorded.position &&
+    current.briefRevision === recorded.briefRevision && isDeepStrictEqual(current.dispatchContext, recorded.dispatchContext) &&
+    isDeepStrictEqual(current.assignment, recorded.assignment);
 }
 
 /**
@@ -323,7 +434,8 @@ export function executionReceipt(plan, launches, options = {}) {
     });
   }
   const { launched, valid, accepted } = participation(panel?.plan ?? plan, launches,
-    panel ? new Set(panel.independentResultIds) : undefined, options.interview ?? panel?.interview);
+    panel ? new Set(panel.independentResultIds) : undefined, options.interview ?? panel?.interview, options.currentBrief ?? panel?.brief);
+  const coverage = perspectiveReceipt(panel?.plan ?? plan, launches, accepted, options);
   const reasons = [...plan.reasons];
   let tier = panel?.routedTier ?? plan.tier;
   if (delegated(tier) && (!valid.candidates || !valid.reviewers)) {
@@ -367,11 +479,13 @@ export function executionReceipt(plan, launches, options = {}) {
     showReceipt: plan.invoked || plan.tier !== 'direct' || launches.length > 0,
     reasons,
     ...(plan.questioning?.enabled ? { questioning: { ...plan.questioning.controls, issued: (options.interview ?? panel?.interview)?.issued ?? 0,
+      independentQuestioners: valid.questioners ?? 0,
       stopReason: (options.interview ?? panel?.interview)?.stopReason ?? 'pending',
       briefRevision: (options.interview ?? panel?.interview)?.revision ?? null,
       reviewedBriefRevision: accepted.find(x => x.role === 'reviewer')?.briefRevision ?? null,
       reviewInvalidated: (options.interview ?? panel?.interview)?.reviewInvalidated ?? false } } : {}),
     ...(inference ? { inference } : {}),
+    ...(coverage ? { perspectives: coverage } : {}),
   };
 }
 

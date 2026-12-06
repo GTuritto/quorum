@@ -71,6 +71,7 @@ Quorum.Questioning {
     concise supported decision, material unknowns/dissent, reconsideration condition and concrete next action when useful
     report questioning mode, issued/maxQuestions, stop reason, current/reviewed revision, actual independent question coverage
     receipt counts questioner separately from final candidates/reviewers; total includes failures and all roles
+    independent question coverage = completed valid questioners with established context isolation, not allocated/requested questioners or model identities; if proof missing report zero verified independent questioners
     question-only artifact cannot establish Full; no model/effort/quality claim from a role label or requested settings
   }
 }

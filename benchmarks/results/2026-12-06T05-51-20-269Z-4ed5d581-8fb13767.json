@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-06T05:51:20.269Z",
+  "suiteVersion": 1,
+  "source": {
+    "gitHead": "4ed5d5815df20c6c1112d5ae079f139915306db6",
+    "dirty": true,
+    "statusAtStart": [
+      "M CHANGELOG.md",
+      " M README.md",
+      " M benchmarks/README.md",
+      " M benchmarks/cases.json",
+      " M docs/guide.md",
+      " M docs/testing/0.2.3-smoke.md",
+      " M docs/testing/quality.md",
+      " M docs/testing/staged-loading-smoke.md",
+      " M docs/testing/super-inference-smoke.md",
+      " M references/deliberation.sudo.md",
+      " M references/full.sudo.md",
+      " M references/protocol.sudo.md",
+      " M references/questioning.sudo.md",
+      " M scripts/deliberation-policy.mjs",
+      " M tests/benchmark.test.mjs",
+      " M tests/creative-protocol.test.mjs",
+      " M tests/deliberation-policy.test.mjs",
+      " M tests/protocol-contract.test.mjs",
+      " M tests/questioning-deliberation.test.mjs",
+      " M tests/questioning-policy.test.mjs",
+      " M tests/super-policy.test.mjs",
+      "?? .archify/",
+      "?? benchmarks/results/2026-12-03T19-43-55-646Z-4ed5d581-29e1016d.json",
+      "?? benchmarks/results/2026-12-05T09-06-27-747Z-4ed5d581-8545568b.json",
+      "?? benchmarks/results/2026-12-05T12-45-04-909Z-4ed5d581-8f023f38.json",
+      "?? benchmarks/results/2026-12-05T18-51-30-201Z-4ed5d581-8ba97857.json",
+      "?? benchmarks/results/2026-12-05T18-57-00-494Z-4ed5d581-1819088d.json",
+      "?? benchmarks/results/2026-12-05T18-58-37-191Z-4ed5d581-87aceb21.json",
+      "?? benchmarks/results/2026-12-06T05-33-51-163Z-4ed5d581-882ec6a1.json",
+      "?? benchmarks/results/2026-12-06T05-48-59-245Z-4ed5d581-68521a02.json",
+      "?? docs/testing/0.2.4-implementation.md",
+      "?? docs/testing/0.2.4-smoke.md",
+      "?? output/",
+      "?? scripts/host-evidence.mjs",
+      "?? scripts/run-claude-smoke.mjs",
+      "?? tests/fixtures/claude-evidence-hook.cjs",
+      "?? tests/host-evidence-hook.test.mjs",
+      "?? tests/host-evidence.test.mjs",
+      "?? tests/perspectives-policy.test.mjs"
+    ],
+    "nodeVersion": "v26.7.0"
+  },
+  "qa": {
+    "passed": true,
+    "tests": {
+      "total": 316,
+      "passed": 316,
+      "failed": 0,
+      "installerIntegrationPassed": true
+    },
+    "checks": [
+      {
+        "command": "npm test",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 8037,
+        "outputSha256": "66b6b91bf9237d602e8c3e315ca8bade2f6ac6242cf6b0322875947af7aa0afb"
+      },
+      {
+        "command": "npm run benchmark:check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 184,
+        "outputSha256": "db11d6114b144888f8f5302c281262e7ca8e37062b4afdb94cb3ec9fac774f97"
+      },
+      {
+        "command": "npm run dist",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 493,
+        "outputSha256": "f44238a8e92b205ea336115f6105bd4c86f1de888ebc319f97046a2924f7fda7"
+      },
+      {
+        "command": "git diff --check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 44,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "archives": {
+      "passed": true,
+      "files": [
+        {
+          "name": "quorum-skill-0.2.3.tgz",
+          "passed": true
+        },
+        {
+          "name": "quorum-skill-0.2.3.zip",
+          "passed": true
+        }
+      ]
+    },
+    "baseline": "2026-12-06T05-48-59-245Z-4ed5d581-68521a02.json",
+    "changeInPassedTests": 2
+  },
+  "benchmark": null
+}

@@ -8,6 +8,26 @@ const contract = async () => (await Promise.all([
   "protocol.sudo.md", "deliberation.sudo.md", "full.sudo.md", "memory.sudo.md",
 ].map((file) => read(`references/${file}`)))).join("\n");
 
+test('task-aware handoffs preserve allocation, facts, exclusions, evidence and conditional revisions', async () => {
+  const text = await contract();
+  for (const rule of [
+    /perspectives never change tier, targets, cap/,
+    /open vocabulary/, /no universal rotation\/catalog/,
+    /every final worker gets the same complete decision-critical facts/,
+    /exclusions remove named assignments, never binding constraints or material risk facts/,
+    /ordinary no-interview work binds actual dispatched neutral facts\/input/,
+    /briefRevision is required when optional questioning ran/,
+    /no generation after any review attempt/,
+    /history used only for emphasis\/reasons\/coverage is still reliance/,
+    /no history influenced the current route, decision, emphasis, assignment reasons or coverage/,
+    /remove withdrawn-dependent assignments\/reasons\/coverage and packet\/capsule excerpts even without questioning/,
+    /withdrawal removes dependent assignment reasons, coverage, old excerpts and capsules/,
+    /supported coverage requires coordinator-traced substantive finding\/proposal/,
+    /coverage gaps alone never downgrade valid Full or verify Super settings/,
+    /absent metadata means not recorded, never replay/,
+  ]) assert.match(text, rule);
+});
+
 // Structural drift checks, not evidence of an LLM obeying the protocol.
 test("entry loads the shared core before execution and the adapter only for Codex", async () => {
   const entry = await read("SKILL.md");

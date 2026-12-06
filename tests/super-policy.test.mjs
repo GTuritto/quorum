@@ -41,6 +41,7 @@ test('Super is explicit; signals and profiles alone never silently escalate', ()
   assert.deepEqual(plan.allocated, { candidates: 1, reviewers: 1 });
   assert.equal(planDeliberation().tier, 'direct');
   assert.equal(planDeliberation().inference, undefined);
+  assert.equal(planDeliberation(input({ signals: { routine: true } })).tier, 'super');
 });
 
 test('leading Direct ignores invalid profiles and counts, but explicit direct does not', () => {

@@ -7,7 +7,7 @@
 | |_| || |_| || |_| ||  _ < | |_| || |  | |
  \__\_\ \___/  \___/ |_| \_\ \___/ |_|  |_|
 
-                    QUORUM v0.2.3
+                    QUORUM v0.2.4
 ```
 
 **Give your AI assistant a structured second opinion.**
@@ -34,7 +34,7 @@ npx quorum-skill --targets claude
 ```
 
 Run `npx quorum-skill` to detect supported tools, or use `--help` for all options.
-Pin this version with `npx quorum-skill@0.2.3 --targets codex`.
+Pin this version with `npx quorum-skill@0.2.4 --targets codex`.
 
 ## Use it
 
@@ -91,11 +91,19 @@ Use mini Quorum to compare these plans. Questioning on, maximum 2 questions.
 Use full Quorum with agent questions to challenge this decision, maxWorkers 4.
 ```
 
-Agent questions are explicit and use the same worker allowance. At cap four,
-one questioner leaves two final candidates plus a fresh reviewer; ordinary Full
+Agent questions are explicit and use the same worker allowance. With default
+targets, no prior spent attempts and cap four, one questioner leaves two final
+candidates plus a fresh reviewer; ordinary Full
 remains three candidates plus one reviewer. Final workers share the current
 answers and corrections. Late corrections invalidate affected results rather
 than silently inheriting old review. See the [guide](docs/guide.md#interactive-questioning).
+
+The [0.2.4 release verification](docs/testing/0.2.4-release.md) records bounded
+Claude Code Mini/Full checks and the passing 36-run pilot plus 18 held-out runs.
+Earlier failures remain retained. Other hosts and live Super effort proof remain
+unverified; no universal quality, speed or cost improvement is claimed.
+For a concrete prompt and illustrative result, see the
+[guide example](docs/guide.md#example-decision-and-verdict).
 
 ## Optional memory
 

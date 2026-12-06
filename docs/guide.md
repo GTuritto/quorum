@@ -46,6 +46,31 @@ against relevant evidence and tests before acting on them.
 [More usage examples](#use-quorum) · [Reasoning controls](#control-deliberation) ·
 [Installation and updates](#install) · [How it works](#how-it-works)
 
+### Example decision and verdict
+
+After installation, start a new assistant session and provide the options and
+constraints in the request:
+
+```text
+Use mini Quorum to choose a study plan for this week. I have two hours total.
+Plan A needs eight hours of lessons and exercises. Plan B needs two hours to
+complete one exercise on the same topic. My goal is to finish a practical
+exercise this week. Identify assumptions and what would change your advice.
+```
+
+Illustrative result, not an observed host run or a required output template:
+
+> Choose Plan B. It fits the two-hour limit and the goal of finishing an exercise.
+> Plan A offers broader coverage but needs more time than you have this week.
+> Whether B requires prior knowledge is unknown. If it does, or your time budget
+> changes, reconsider the choice. First check B's prerequisites.
+> Mode: Mini, simulated perspectives, zero delegated workers.
+
+A recommendation is advice. Checking prerequisites is a proposed action; the
+example does not establish that anyone completed the exercise. Actual answers
+should preserve material dissent and unknowns when present. The host may ask a
+decision-changing question; sufficiently specified tasks need no interview.
+
 ## When to use it
 
 | Situation | Ask Quorum to… |
@@ -266,13 +291,47 @@ question count and stop reason, current/reviewed revision, and any reduced
 coverage. See [0.2.3 acceptance](testing/0.2.3-smoke.md). Deterministic reference
 tests do not establish that an AI host obeys every rule or improves decisions.
 
+### Task-aware perspectives (0.2.4)
+
+Ask for concrete task emphasis within the existing panel:
+
+```text
+Use Full Quorum to review this authentication migration. Include recovery and
+authorization concerns. Exclude an Architect assignment. Keep maxWorkers 4.
+```
+
+Perspectives describe jobs, not additional workers or proven expertise. Domains
+and frames stay open, including nonsoftware questions. Clear custom labels do not
+require a catalog lookup. The coordinator combines overlapping concerns within
+allocated slots, preserves your exclusions and reports gaps. Excluding a named
+specialist does not remove material risk facts or necessary authorization checks.
+
+All final candidates receive the same decision-critical facts and effective
+answers; emphasis varies, required context does not. Mini keeps its three internal
+lenses and zero workers. Full and Super retain anonymous fresh review and the
+same original cap. A reduced candidate position is unused, never a new worker or
+a remapped model profile. Models and effort remain separate Super controls.
+
+A useful optional coverage summary distinguishes assignment, attempt, supported
+artifact coverage, unused positions and exclusions. A title alone does not prove
+completion. A proposed experiment can show a concern was examined without proving
+effectiveness. Missing legacy coverage is not recorded; it never reopens a panel.
+Corrections and withdrawn history remove dependent claims/reasons without refunding
+launches or changing frozen settings. Historical reasons retain existing consent
+and exact-record recheck requirements.
+
+This increment leaves current generation defaults unchanged. The bounded [comparison and host checks](testing/0.2.4-smoke.md) pass on the
+recorded Claude surface. Fixed presets and broader host acceptance remain separate.
+It adds no planner, automatic model routing, persistent setting or command.
+
 ### Super: per-agent model and effort assignments
 
 Use Super for a specific task that benefits from a deliberate inference allocation.
 It keeps Full's independent generation, anonymous review and coordinator synthesis.
 Auto never chooses it, and settings do not persist to unrelated requests. More
 models or higher effort are not evidence of better results. The coordinator keeps
-its current settings; only candidate and reviewer workers are configured.
+its current settings; candidate, reviewer and any allocated questioner workers
+receive the task-scoped settings.
 
 For example, where the host confirms these models and efforts are supported:
 
@@ -533,14 +592,14 @@ npx quorum-skill
 Pin the exact release when reproducibility matters:
 
 ```sh
-npx quorum-skill@0.2.3
+npx quorum-skill@0.2.4
 ```
 
 `npx` may ask before downloading an uncached package. Put `-y` before the
 package name to suppress that npm prompt:
 
 ```sh
-npx -y quorum-skill@0.2.3 --all --dry-run
+npx -y quorum-skill@0.2.4 --all --dry-run
 ```
 
 This does not suppress Quorum's replacement confirmation. Pass Quorum's
@@ -551,13 +610,13 @@ This does not suppress Quorum's replacement confirmation. Pass Quorum's
 Download the tarball from npm into an empty working directory:
 
 ```sh
-npm pack quorum-skill@0.2.3
+npm pack quorum-skill@0.2.4
 ```
 
 On macOS or Linux:
 
 ```sh
-tar -xzf quorum-skill-0.2.3.tgz &&
+tar -xzf quorum-skill-0.2.4.tgz &&
 cd package &&
 ./install.sh
 ```
@@ -566,7 +625,7 @@ On Windows PowerShell with `tar` available, run each command after the previous
 one succeeds:
 
 ```powershell
-tar -xzf quorum-skill-0.2.3.tgz
+tar -xzf quorum-skill-0.2.4.tgz
 Set-Location .\package
 .\install.ps1
 ```
@@ -676,10 +735,10 @@ npx quorum-skill --update
 
 `--upgrade` is an exact alias. The installer performs no network request and
 does not choose a release. npm selects the package first, so this command
-applies version 0.2.3 explicitly after publication:
+applies version 0.2.4 explicitly after publication:
 
 ```sh
-npx quorum-skill@0.2.3 --update
+npx quorum-skill@0.2.4 --update
 ```
 
 An explicit update target stays absent when it is not installed:

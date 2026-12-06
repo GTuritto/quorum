@@ -1,6 +1,6 @@
 # Staged-loading verification
 
-The unreleased 0.2.3 path adds references/questioning.sudo.md at QuestioningGate.
+The published 0.2.3 path adds references/questioning.sudo.md at QuestioningGate.
 Verify it loads before optional question planning, native input, answer-sheet
 operations or questioner allocation. Routine Direct, leading Direct:, off/zero
 optional questioning and storage-only operations skip it. Required input and
@@ -9,6 +9,15 @@ the interview contract without requiring unrelated Full/delegation contracts.
 Run the [questioning acceptance cases](0.2.3-smoke.md), including real replies,
 corrections, failed proposers and in-flight versus closed recovery. Historical
 token totals below are not current measurements for the changed payload.
+
+For planned perspective work, use the [0.2.4 coverage matrix](0.2.4-smoke.md).
+Test preparation adds no feature module or new load gate. After implementation,
+compare unchanged requests without optional assignment data against the frozen
+baseline: same routing, allocation and required reads, apart from documented
+optional summaries. Perspective emphasis must not trigger extra Super, questioning
+or memory reads. Those features retain their own gates; historical rationale is
+still memory reliance. Exercise fresh contexts and missing/current reference
+content, and observe actual reads rather than inferring them from path mentions.
 
 The table below is historical 0.1.81 evidence. The 0.2.0 global-memory
 candidate extends `references/memory.sudo.md`; its static token totals and

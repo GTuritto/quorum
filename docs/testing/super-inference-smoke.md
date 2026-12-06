@@ -1,5 +1,14 @@
 # Super inference verification
 
+Current procedure extension, December 5: [0.2.4 acceptance](0.2.4-smoke.md)
+adds perspective/recovery integration checks. Keep domain/frame emphasis separate
+from frozen model/effort settings, validate specified reduced slots, and obtain
+independent actual-setting proof for every allocated role including questioner.
+Failed questioners consume their attempts; completed questioners with unverified
+settings can still provide questions but cannot establish Super. Pending attempts
+never duplicate and no generation follows review dispatch. These checks are
+prepared, not executed host evidence. The dated observations below remain historical.
+
 Date: 2026-10-11. Version 0.1.82 release candidate against the published
 0.1.81 baseline. Tests use disposable project installations; active user
 installations are unchanged.

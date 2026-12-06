@@ -1,0 +1,71 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-03T19:43:55.646Z",
+  "suiteVersion": 1,
+  "source": {
+    "gitHead": "4ed5d5815df20c6c1112d5ae079f139915306db6",
+    "dirty": true,
+    "statusAtStart": [
+      "M README.md",
+      " M docs/guide.md",
+      "?? .archify/",
+      "?? output/"
+    ],
+    "nodeVersion": "v25.9.0"
+  },
+  "qa": {
+    "passed": true,
+    "tests": {
+      "total": 278,
+      "passed": 278,
+      "failed": 0,
+      "installerIntegrationPassed": true
+    },
+    "checks": [
+      {
+        "command": "npm test",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 11338,
+        "outputSha256": "b694208246b4e88498323011bb79c30f000c0b0575fe680a3656da07bacc9a13"
+      },
+      {
+        "command": "npm run benchmark:check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 225,
+        "outputSha256": "952157ebf37d16bdf4ccb474e62886dadef87e6eb4a6805b1a96e07eab49265d"
+      },
+      {
+        "command": "npm run dist",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 526,
+        "outputSha256": "f44238a8e92b205ea336115f6105bd4c86f1de888ebc319f97046a2924f7fda7"
+      },
+      {
+        "command": "git diff --check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 9,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "archives": {
+      "passed": true,
+      "files": [
+        {
+          "name": "quorum-skill-0.2.3.tgz",
+          "passed": true
+        },
+        {
+          "name": "quorum-skill-0.2.3.zip",
+          "passed": true
+        }
+      ]
+    },
+    "baseline": "2026-11-30T21-14-20-727Z-c507e8b6-11276e17.json",
+    "changeInPassedTests": 0
+  },
+  "benchmark": null
+}

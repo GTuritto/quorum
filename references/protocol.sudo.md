@@ -15,6 +15,7 @@ Quorum {
     questioning = auto // auto|on|off; optional interview, never an authorization bypass
     maxQuestions = 3; agentQuestions = false // request-scoped; not extra worker allowance
     candidates?; reviewers?; maxWorkers?; conversationDecision?; inference? // Super model/effort profiles
+    perspectives? // current-request inclusions/exclusions and concrete candidate-position jobs; open vocabulary, not inference settings
     signals { exploratoryIntent=false; newAlternatives=false }
   }
   ModeChoice {
@@ -41,6 +42,10 @@ Quorum {
     leading "Direct:" => ignore all unused deliberation controls, even invalid ones
     explicit level=direct without prefix => validate controls
     direct|mini => zero delegated workers; explain unused explicit counts
+    perspective controls: preserve clear include/exclude intent; collapse true semantic duplicates without losing substance
+    validate optional positions against requested candidates before dependent work; cap-reduced positions unused, never remap Super slots
+    leading Direct: ignores unused perspective controls; explicit Direct validates; storage-only never creates coverage work
+    perspectives never change tier, targets, cap, questioning, exploration, model/effort or authorization
     maxWorkers = total launches, including failures and replacements; exclude coordinator; not concurrency or money
   }
   Authority {
@@ -97,6 +102,7 @@ Quorum {
     materialAssumptions=[]; unresolvedQuestions=[]; budgetUsed?; nextAction?; receipts=[]
     questioning? { briefRevision; answerSheetSummary; pendingQuestionId?; issued; stopReason?; phase; launchLedger }
     withdrawn history is excluded even from correction history/capsule excerpts; scope/ID invalidation markers may remain
+    optional assignments/coverage: restore only trustworthy original metadata, otherwise report not recorded; no new state engine or dispatch path
   }
   resolveExploration(input, signals) {
     if (input.exploration == on) return true
@@ -157,7 +163,12 @@ Quorum {
     exact global read receipt: report found, missing, denied or actual error without search counts. Include initial source scope and sourceState, destination, global ID and admission ID when returned; if a final read was denied say so without inventing new source/admission data
     compact receipt: requestedTier->tier; launchedQuestioners+launchedCandidates+launchedReviewers=totalLaunches; maxWorkers; modelProvenance; explorationApplied; reductions/fallback if any
     if questioning ran: mode, issued/maxQuestions, stop reason, current/reviewed brief revisions, actual independent question coverage
+    actual independent question coverage counts only completed questioners with verified isolated contexts; requested roles or zero tool uses alone never establish independence
+    fallback retains every attempted role count but never retains independence claims whose context proof is missing; final modelProvenance and all-attempt workerProvenance are distinct
+    before rendering, reconcile actual tier + context proof + independent role claims; Full/Super with unverified context separation is inconsistent and must be corrected before delivery
+    even zero-worker Mini renders questioner=0, candidate=0, reviewer=0, total=0 and the configured cap; brevity never removes role counts
     render resolved enum/numeric values, never variable names/placeholders; requestedTier=user's requested level or auto, not inferred actual tier
+    structured receipt enum fields contain exactly one enum value, never explanations appended to that value; put uncertainty/explanation in separate fields or prose
     storageOnly: actualTier=direct, launches=0+0=0, modelProvenance=none, explorationApplied=false; retain requestedTier + configured cap; precede with actual project + helper outcome/ID
   }
   Recovery {
@@ -248,12 +259,13 @@ Quorum {
     result, plan, finalTier = evaluateFromRouting(resolved,ledger)
     // executeDirect still follows Authority, Goals, Decision, Recovery, MemoryGate and ProvenanceReceipt
     ensureCurrentSupport(boundary, captureOutcome?) { // updates the current result, plan, finalTier and check receipts in this run
-      if (no history influenced the current route or decision, or already rebuilt independently) return
+      if (no history influenced the current route, decision, emphasis, assignment reasons or coverage, or all dependent content already rebuilt independently) return
       observedOff = relied on automatic project selection && (captureOutcome?.status?.enabled == false || captureOutcome?.capture?.reason == "off")
       // An observed off withdraws this support for the rest of the request, even if the project is re-enabled. Do not reacquire it.
       check = observedOff ? captureOutcome : recheckExactRecords(reliance, Memory); checks += {boundary,check}
       if (observedOff || any required check failed) {
         resolved = independentCurrentInputs(resolved) // retain original requested controls and authorized current facts; discard all historical support and dependent signals
+        remove withdrawn-dependent assignments/reasons/coverage and packet/capsule excerpts even without questioning; keep independent current facts + opaque scope/ID/spend markers, never withdrawn labels
         if (resolved.questioningState exists) Questioning.withdrawHistoricalSupportFromBriefHistoryAndCapsule(resolved)
         markWithdrawn(reliance,check) // preserve original IDs, assessments and receipts
         result, plan, finalTier = evaluateFromRouting(resolved,ledger,plan)

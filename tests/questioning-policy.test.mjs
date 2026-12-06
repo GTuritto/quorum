@@ -161,3 +161,19 @@ test('answer and correction dependencies are withdrawn even when the question ha
     assert.equal(policy.questioningBrief(s).unresolved[0].status, 'unresolved');
   }
 });
+
+test('withdrawing source-tagged rationale preserves independently supplied current risk facts', () => {
+  // Generic brief projection, not an implementation of perspective assignment.
+  const brief = {
+    facts: [{ text: 'CURRENT: downloaded private notes cannot be retracted', sourceIds: [] }],
+    rationale: [{ text: 'HISTORICAL-ONLY-REASON', sourceIds: ['project:record'] }],
+  };
+  const original = policy.createQuestioning({}, brief, []);
+  const withdrawn = step(original, { type: 'withdraw', sourceIds: ['project:record'] });
+  const packet = policy.questioningBrief(withdrawn);
+  assert.ok(!JSON.stringify(withdrawn).includes('HISTORICAL-ONLY-REASON'));
+  assert.ok(!JSON.stringify(packet).includes('HISTORICAL-ONLY-REASON'));
+  assert.deepEqual(packet.facts, brief.facts);
+  assert.deepEqual(packet.rationale, []);
+  assert.equal(original.brief.rationale[0].text, 'HISTORICAL-ONLY-REASON');
+});

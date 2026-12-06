@@ -39,3 +39,10 @@ test("option generation precedes evaluation and preserves constraints and testab
 test("every exploratory option carries a validation experiment before review", async () => {
   assert.match(await protocol(), /each option[^\n]*validationExperiment[^\n]*support\/rejection/i);
 });
+
+test('anonymous review separates inactive candidate IDs from flattened active options', async () => {
+  const text = await protocol();
+  assert.match(text, /inactive => opaque randomized candidate IDs/);
+  assert.match(text, /active => flatten options; opaque randomized option IDs; remove author \+ frame clues from metadata and wording/);
+  assert.match(text, /review candidateId when inactive; optionId when active; never both/);
+});

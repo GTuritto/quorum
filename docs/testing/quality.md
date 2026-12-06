@@ -3,6 +3,12 @@
 Status: initial quality framework, 2026-11-06. It describes evidence required
 for future changes; it does not certify current host behavior or decision quality.
 
+December 5 test preparation: [0.2.4 acceptance and coverage](0.2.4-smoke.md)
+maps all 22 perspective cases to current baseline assertions and pending candidate,
+host and comparative checks. The bounded feature is now implemented in unreleased
+source; deterministic checks do not certify its host behavior. The expanded public
+corpus has ten cases, including six pilot fixtures; validation is not evaluation.
+
 ## Quality means more than passing tests
 
 Quorum quality has four separately reported dimensions: protocol and safety
@@ -66,3 +72,13 @@ benchmark result uses the latest compatible scored result, which may be older
 than the latest QA-only snapshot. Changed hosts or model settings produce a
 new series with no direct score comparison. Keep prior snapshots, including
 failures, so a regression cannot be erased by rerunning the command.
+
+## Bounded 0.2.4 evidence follow-up
+
+The [implementation record](0.2.4-implementation.md) distinguishes passing source,
+installation, native execution and comparative gates. Its corrected 36-run pilot
+and privately frozen 18-run held-out comparison pass, while failed predecessor
+series remain preserved. Native completion/schema validation never replaces
+semantic artifact assessment, and an unavailable broader host check is not a pass.
+The existing benchmark scorer records observed per-case results without inferring
+billing, equal-token cost, certification or universal superiority.

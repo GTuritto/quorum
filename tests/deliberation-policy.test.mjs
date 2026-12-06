@@ -15,6 +15,15 @@ for (const fixture of fixtures) {
 const candidate = (id, extra = {}) => ({ id, role: 'candidate', valid: true, isolated: true, ...extra });
 const reviewer = (id, extra = {}) => ({ id, role: 'reviewer', valid: true, isolated: true, fresh: true, independent: true, ...extra });
 
+test('routine classification does not override an explicit Full or Mini request', () => {
+  for (const level of ['full', 'mini']) {
+    const plan = planDeliberation({ level, signals: { routine: true } });
+    assert.equal(plan.tier, level);
+    assert.equal(plan.reusedDecision, false);
+  }
+  assert.equal(planDeliberation({ signals: { routine: true } }).tier, 'direct');
+});
+
 test('allocation defaults, explicit panels, caps, and sequential capacity', () => {
   for (const [input, allocated, cap] of [
     [{}, {candidates:3,reviewers:1},4],

@@ -6,10 +6,34 @@ import { validateSuite, summarizeReport, caseFingerprint } from '../scripts/benc
 const suite = JSON.parse(readFileSync(new URL('../benchmarks/cases.json', import.meta.url), 'utf8'));
 
 test('benchmark corpus has unique, assessable cases', () => {
-  assert.equal(validateSuite(suite).size, 4);
+  assert.equal(validateSuite(suite).size, 10);
   const duplicate = structuredClone(suite);
   duplicate.cases.push(structuredClone(duplicate.cases[0]));
   assert.throws(() => validateSuite(duplicate), /duplicate case id/);
+});
+
+test('perspective pilot cases use the existing scorer without manufacturing observed evidence', () => {
+  const cases = suite.cases.filter(item => item.id.startsWith('perspective-'));
+  assert.equal(cases.length, 6);
+  const runs = cases.map(item => ({
+    caseId: item.id, variant: 'synthetic-scorer-test', host: 'synthetic',
+    configuration: 'fixture-only', sourceRevision: 'fixture', artifact: 'synthetic artifact',
+    scores: Object.fromEntries(item.criteria.map(criterion => [criterion.id, 2])),
+    hardFailure: true,
+  }));
+  const summaries = summarizeReport({ suiteVersion: 1, runs }, suite);
+  assert.equal(summaries.length, 6);
+  for (const summary of summaries) {
+    assert.equal(summary.meanCriterionFraction, 1);
+    assert.equal(summary.hardFailures, 1);
+    assert.equal(summary.meanLatencyMs, null);
+    assert.equal(summary.meanTokens, null);
+    assert.equal(summary.observedLatencyRuns, 0);
+    assert.equal(summary.observedTokenRuns, 0);
+  }
+  const incomplete = structuredClone(runs);
+  delete incomplete[0].scores[cases[0].criteria[0].id];
+  assert.throws(() => summarizeReport({ suiteVersion: 1, runs: incomplete }, suite), /score every criterion/);
 });
 
 test('report requires every criterion and preserves hard failures', () => {

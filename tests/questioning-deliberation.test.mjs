@@ -153,3 +153,103 @@ test('zero-launch routing after a closed interview does not allocate another que
   assert.equal(plan.allocated.questioners, 0);
   assert.deepEqual(plan.allocated, { candidates: 3, reviewers: 1, questioners: 0 });
 });
+
+test('independent question coverage follows completed context proof, not requested roles or final tier', () => {
+  const plan = planDeliberation(input);
+  const unverified = executionReceipt(plan, [q({ isolated: false }), c({ isolated: false }), r({ isolated: false })], { interview: frozen() });
+  assert.equal(unverified.tier, 'mini');
+  assert.equal(unverified.totalLaunches, 3);
+  assert.equal(unverified.questioning.independentQuestioners, 0);
+  assert.equal(unverified.workerProvenance, 'isolation-unverified');
+  assert.equal(unverified.provenance, 'internal-simulation');
+  const verifiedQuestionOnly = executionReceipt(plan, [q(), c({ valid: false }), r()], { interview: frozen() });
+  assert.equal(verifiedQuestionOnly.tier, 'mini');
+  assert.equal(verifiedQuestionOnly.questioning.independentQuestioners, 1);
+});
+
+test('agent questions preserve multiple reviewer reservations at each cap boundary', () => {
+  for (const [cap, candidates, reviewers, questioners] of [
+    [2, 1, 1, 0], [3, 1, 2, 0], [4, 1, 2, 1],
+    [5, 2, 2, 1], [6, 3, 2, 1], [7, 3, 2, 1],
+  ]) {
+    const plan = planDeliberation({ ...input, reviewers: 2, maxWorkers: cap });
+    assert.deepEqual(plan.allocated, { candidates, reviewers, questioners }, `cap ${cap}`);
+    assert.deepEqual(plan.targets, { candidates: 3, reviewers: 2, questioners: 1 });
+    assert.equal(plan.maxWorkers, cap);
+    assert.equal(dispatchEligibility(plan, [], 'questioner').allowed, questioners === 1);
+  }
+});
+
+test('failed proposer keeps frozen slots and both reviews instead of refunding a candidate', () => {
+  const plan = planDeliberation({ ...input, reviewers: 2, maxWorkers: 4 });
+  const before = structuredClone(plan);
+  const interview = frozen();
+  const attempts = [q({ valid: false })];
+  assert.equal(dispatchEligibility(plan, attempts, 'questioner').allowed, false);
+  assert.equal(dispatchEligibility(plan, attempts, 'candidate', undefined, { interview }).allowed, true);
+  attempts.push(c());
+  assert.equal(dispatchEligibility(plan, attempts, 'candidate', undefined, { interview }).allowed, false);
+  assert.equal(dispatchEligibility(plan, attempts, 'reviewer', undefined, { interview }).allowed, true);
+  attempts.push(r({ id: 'r1' }));
+  assert.equal(dispatchEligibility(plan, attempts, 'reviewer', undefined, { interview }).allowed, true);
+  attempts.push(r({ id: 'r2' }));
+  const receipt = executionReceipt(plan, attempts, { interview });
+  assert.equal(receipt.tier, 'full');
+  assert.equal(receipt.totalLaunches, 4);
+  assert.deepEqual(receipt.launched, { candidates: 1, reviewers: 2, questioners: 1 });
+  assert.deepEqual(receipt.valid, { candidates: 1, reviewers: 2, questioners: 0 });
+  assert.deepEqual(plan, before);
+  for (const role of ['questioner', 'candidate', 'reviewer']) {
+    assert.equal(dispatchEligibility(plan, attempts, role, undefined, { interview }).allowed, false);
+  }
+});
+
+test('unknown reviewer outcome occupies its target; confirmed failure alone permits replacement', () => {
+  const request = { level: 'full', questioning: 'on', candidates: 1, reviewers: 1, maxWorkers: 4 };
+  const plan = planDeliberation(request);
+  const interview = frozen();
+  const attempts = [c(), r({ valid: undefined })];
+  const snapshot = structuredClone(attempts);
+  for (const role of ['candidate', 'reviewer']) {
+    assert.equal(dispatchEligibility(plan, attempts, role, undefined, { interview }).allowed, false);
+  }
+  assert.equal(executionReceipt(plan, attempts, { interview }).tier, 'mini');
+  assert.deepEqual(attempts, snapshot);
+
+  const failed = [c(), r({ valid: false })];
+  assert.equal(dispatchEligibility(plan, failed, 'candidate', undefined, { interview }).allowed, false);
+  assert.equal(dispatchEligibility(plan, failed, 'reviewer', undefined, { interview }).allowed, true);
+  failed.push(r({ id: 'replacement' }));
+  assert.equal(executionReceipt(plan, failed, { interview }).tier, 'full');
+  assert.equal(executionReceipt(plan, failed, { interview }).totalLaunches, 3);
+
+  // Missing phase evidence is conservative recovery, not proof the timed-out call never ran.
+  for (const phase of [undefined, 'closed']) {
+    const recovered = planDeliberation(request, { plan, launches: attempts, phase, interview });
+    for (const role of ['candidate', 'reviewer']) {
+      assert.equal(dispatchEligibility(recovered, attempts, role, undefined, { interview }).allowed, false);
+    }
+    assert.equal(executionReceipt(recovered, attempts).totalLaunches, 2);
+  }
+});
+
+test('correction between review dispatch and failure invalidates credit without reopening generation', () => {
+  // An unfilled candidate target and spare capacity make the phase guard decisive.
+  const plan = planDeliberation({ ...input, candidates: 2, reviewers: 1, maxWorkers: 5 });
+  const dispatched = frozen();
+  const reviewing = step(dispatched, { type: 'review' });
+  const corrected = step(reviewing, { type: 'correct', id: 'q-1', answer: 'changed constraint' });
+  const attempts = [q(), c(), r({ valid: false })];
+  const snapshot = structuredClone(attempts);
+  assert.equal(dispatchEligibility(plan, attempts, 'candidate', undefined, { interview: corrected }).allowed, false);
+  // Even the old brief cannot turn a failed review dispatch back into generation.
+  assert.equal(dispatchEligibility(plan, attempts, 'candidate', undefined, { interview: dispatched }).allowed, false);
+  const receipt = executionReceipt(plan, attempts, { interview: corrected });
+  assert.equal(receipt.tier, 'mini');
+  assert.equal(receipt.totalLaunches, 3);
+  assert.equal(receipt.valid.candidates, 0);
+  assert.equal(receipt.valid.reviewers, 0);
+  assert.deepEqual(attempts, snapshot);
+  assert.equal(attempts[1].briefRevision, dispatched.frozenRevision);
+  assert.notEqual(attempts[1].briefRevision, corrected.revision);
+});

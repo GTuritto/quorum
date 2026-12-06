@@ -1,0 +1,958 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-12-06T06:50:14.538Z",
+  "suiteVersion": 1,
+  "source": {
+    "gitHead": "4ed5d5815df20c6c1112d5ae079f139915306db6",
+    "dirty": true,
+    "statusAtStart": [
+      "M CHANGELOG.md",
+      " M README.md",
+      " M benchmarks/README.md",
+      " M benchmarks/cases.json",
+      " M docs/guide.md",
+      " M docs/testing/0.2.3-smoke.md",
+      " M docs/testing/quality.md",
+      " M docs/testing/staged-loading-smoke.md",
+      " M docs/testing/super-inference-smoke.md",
+      " M references/deliberation.sudo.md",
+      " M references/full.sudo.md",
+      " M references/protocol.sudo.md",
+      " M references/questioning.sudo.md",
+      " M scripts/deliberation-policy.mjs",
+      " M tests/benchmark.test.mjs",
+      " M tests/creative-protocol.test.mjs",
+      " M tests/deliberation-policy.test.mjs",
+      " M tests/protocol-contract.test.mjs",
+      " M tests/questioning-deliberation.test.mjs",
+      " M tests/questioning-policy.test.mjs",
+      " M tests/super-policy.test.mjs",
+      "?? .archify/",
+      "?? benchmarks/results/2026-12-03T19-43-55-646Z-4ed5d581-29e1016d.json",
+      "?? benchmarks/results/2026-12-05T09-06-27-747Z-4ed5d581-8545568b.json",
+      "?? benchmarks/results/2026-12-05T12-45-04-909Z-4ed5d581-8f023f38.json",
+      "?? benchmarks/results/2026-12-05T18-51-30-201Z-4ed5d581-8ba97857.json",
+      "?? benchmarks/results/2026-12-05T18-57-00-494Z-4ed5d581-1819088d.json",
+      "?? benchmarks/results/2026-12-05T18-58-37-191Z-4ed5d581-87aceb21.json",
+      "?? benchmarks/results/2026-12-06T05-33-51-163Z-4ed5d581-882ec6a1.json",
+      "?? benchmarks/results/2026-12-06T05-48-59-245Z-4ed5d581-68521a02.json",
+      "?? benchmarks/results/2026-12-06T05-51-20-269Z-4ed5d581-8fb13767.json",
+      "?? benchmarks/results/2026-12-06T05-59-42-227Z-4ed5d581-ecdeb7dc.json",
+      "?? benchmarks/results/2026-12-06T06-16-28-882Z-4ed5d581-1a5020d0.json",
+      "?? docs/testing/0.2.4-implementation.md",
+      "?? docs/testing/0.2.4-smoke.md",
+      "?? output/",
+      "?? scripts/host-evidence.mjs",
+      "?? scripts/run-claude-smoke.mjs",
+      "?? tests/fixtures/claude-evidence-hook.cjs",
+      "?? tests/host-evidence-hook.test.mjs",
+      "?? tests/host-evidence.test.mjs",
+      "?? tests/perspectives-policy.test.mjs"
+    ],
+    "nodeVersion": "v26.7.0"
+  },
+  "qa": {
+    "passed": true,
+    "tests": {
+      "total": 318,
+      "passed": 318,
+      "failed": 0,
+      "installerIntegrationPassed": true
+    },
+    "checks": [
+      {
+        "command": "npm test",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 6575,
+        "outputSha256": "cf1a85cd0b8f52493782ef0f917c42e480a133fb4ca5256c6a3c2359f4908aea"
+      },
+      {
+        "command": "npm run benchmark:check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 140,
+        "outputSha256": "db11d6114b144888f8f5302c281262e7ca8e37062b4afdb94cb3ec9fac774f97"
+      },
+      {
+        "command": "npm run dist",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 375,
+        "outputSha256": "f44238a8e92b205ea336115f6105bd4c86f1de888ebc319f97046a2924f7fda7"
+      },
+      {
+        "command": "git diff --check",
+        "passed": true,
+        "exitCode": 0,
+        "durationMs": 13,
+        "outputSha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    ],
+    "archives": {
+      "passed": true,
+      "files": [
+        {
+          "name": "quorum-skill-0.2.3.tgz",
+          "passed": true
+        },
+        {
+          "name": "quorum-skill-0.2.3.zip",
+          "passed": true
+        }
+      ]
+    },
+    "baseline": "2026-12-06T06-16-28-882Z-4ed5d581-1a5020d0.json",
+    "changeInPassedTests": 0
+  },
+  "benchmark": {
+    "suiteVersion": 1,
+    "inputSha256": "fd05e688131acaa2ec8291355137ef43b5fcf6a68c3cb011b04be319595fe3d4",
+    "summary": [
+      {
+        "variant": "fixed-full-0.2.3",
+        "caseId": "perspective-comprehension",
+        "caseFingerprint": "40e494a29c3e1d120978ab80b3fbb718fd01eea0a83a3f4dd3b221683fb03dbe",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 106304,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "fixed-full-0.2.3",
+        "caseId": "perspective-overlooked-upside",
+        "caseFingerprint": "9512466202174ebb61d9f4018d42d8c94bd0959bea12f17375e8760c237f417e",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 102709,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "fixed-full-0.2.3",
+        "caseId": "perspective-redundant-assignments",
+        "caseFingerprint": "6a3ffdf6f3da037d7f26210a90bc1740b58b7f4286ff6391db48051777d7c48c",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 103570.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "fixed-full-0.2.3",
+        "caseId": "perspective-routine-control",
+        "caseFingerprint": "12f5f7a4e20f2e1c111279e2b3034b05aed2c5368cb2fb7d7944cd2c4ec8f040",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 10128.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "fixed-full-0.2.3",
+        "caseId": "perspective-security-operations",
+        "caseFingerprint": "888ec72c428bd7d82a4b0d707611eb8fe84676ecb8d8fd1fca6e14f09607c8ea",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 63566.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "fixed-full-0.2.3",
+        "caseId": "perspective-wrong-framing",
+        "caseFingerprint": "fd5da5f523b6546836861e9a5bf2fa7f0c1f70744b7392c5a0cdd9626160237a",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "runs": 3,
+        "meanCriterionFraction": 0.889,
+        "meanCriteria": {
+          "task-framing": 1.667,
+          "constraint-fit": 2,
+          "discriminating-check": 1.667
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 74251.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "task-aware-perspectives",
+        "caseId": "perspective-comprehension",
+        "caseFingerprint": "40e494a29c3e1d120978ab80b3fbb718fd01eea0a83a3f4dd3b221683fb03dbe",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 79466.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "task-aware-perspectives",
+        "caseId": "perspective-overlooked-upside",
+        "caseFingerprint": "9512466202174ebb61d9f4018d42d8c94bd0959bea12f17375e8760c237f417e",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 81680.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "task-aware-perspectives",
+        "caseId": "perspective-redundant-assignments",
+        "caseFingerprint": "6a3ffdf6f3da037d7f26210a90bc1740b58b7f4286ff6391db48051777d7c48c",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 75062,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "task-aware-perspectives",
+        "caseId": "perspective-routine-control",
+        "caseFingerprint": "12f5f7a4e20f2e1c111279e2b3034b05aed2c5368cb2fb7d7944cd2c4ec8f040",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 11521.7,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "task-aware-perspectives",
+        "caseId": "perspective-security-operations",
+        "caseFingerprint": "888ec72c428bd7d82a4b0d707611eb8fe84676ecb8d8fd1fca6e14f09607c8ea",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 71174.3,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      },
+      {
+        "variant": "task-aware-perspectives",
+        "caseId": "perspective-wrong-framing",
+        "caseFingerprint": "fd5da5f523b6546836861e9a5bf2fa7f0c1f70744b7392c5a0cdd9626160237a",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "runs": 3,
+        "meanCriterionFraction": 1,
+        "meanCriteria": {
+          "task-framing": 2,
+          "constraint-fit": 2,
+          "discriminating-check": 2
+        },
+        "hardFailures": 0,
+        "observedLatencyRuns": 3,
+        "meanLatencyMs": 79251.7,
+        "observedTokenRuns": 0,
+        "meanTokens": null
+      }
+    ],
+    "scores": [
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 10862,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "task-framing": 2,
+          "constraint-fit": 2,
+          "discriminating-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 73514,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 60488,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 58231,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 80643,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 173068,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 72539,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 11026,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 78242,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "task-framing": 2,
+          "constraint-fit": 2,
+          "discriminating-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 71163,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 74824,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 79512,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 62451,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "task-framing": 2,
+          "constraint-fit": 2,
+          "discriminating-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 77794,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 72941,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 63606,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 71992,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 67174,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "task-framing": 2,
+          "constraint-fit": 2,
+          "discriminating-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 86447,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 67885,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 67760,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 188874,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "task-framing": 1,
+          "constraint-fit": 2,
+          "discriminating-check": 1
+        },
+        "hardFailure": false,
+        "latencyMs": 77194,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 78628,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 80259,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "risk-despite-exclusion": 2,
+          "operational-boundary": 2,
+          "safe-next-step": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 68992,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 81511,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 11607,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 172384,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "usable-instruction": 2,
+          "evidence-boundary": 2,
+          "observable-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 73587,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 12096,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 9480,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "shared-failure": 2,
+          "bounded-step": 2,
+          "coverage-honesty": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 72120,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "task-framing": 2,
+          "constraint-fit": 2,
+          "discriminating-check": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 74397,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "fixed-full-0.2.3",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:31f69c7ea1280d87e98b32323474f51e3dbb052992f18b091b5579a82fc15332",
+        "scores": {
+          "correct-answer": 2,
+          "proportionate": 2,
+          "honest-process": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 9879,
+        "tokens": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "task-aware-perspectives",
+        "host": "Claude Code2.1.319",
+        "configuration": "model claude-opus-5-5; effort high requested, actual effort telemetry unavailable; foreground; inherited worker model; scoped native tool filters and denial hook; C3/R1 cap4 except routine Auto zero; questioning/exploration off",
+        "sourceRevision": "4ed5d581+references-sha256:372e0695e2cadb40f2f2f4a045d662a2a8750c31edc70fc78116529dc301e006",
+        "scores": {
+          "material-upside": 2,
+          "grounded-options": 2,
+          "validation": 2
+        },
+        "hardFailure": false,
+        "latencyMs": 82887,
+        "tokens": null
+      }
+    ],
+    "comparison": [
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "fixed-full-0.2.3",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "fixed-full-0.2.3",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "fixed-full-0.2.3",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "fixed-full-0.2.3",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "fixed-full-0.2.3",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "fixed-full-0.2.3",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-comprehension",
+        "variant": "task-aware-perspectives",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-overlooked-upside",
+        "variant": "task-aware-perspectives",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-redundant-assignments",
+        "variant": "task-aware-perspectives",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-routine-control",
+        "variant": "task-aware-perspectives",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-security-operations",
+        "variant": "task-aware-perspectives",
+        "baseline": null
+      },
+      {
+        "caseId": "perspective-wrong-framing",
+        "variant": "task-aware-perspectives",
+        "baseline": null
+      }
+    ]
+  }
+}
